@@ -289,7 +289,7 @@ $('pan').addEventListener('click',e=>{const t=by(sel),go=e.target.closest('[data
  if(e.target.closest('#ph'))return setHot(t);
  if(id==='mp')return match(t);
  if(id==='tap')tap(t);
- if(id==='hd'){const h=!TG[t.id]?.hide;Promise.resolve(save('tags',t.id,{hide:h})).then(()=>TG[t.id]?.hide===h&&say(h?t.n+' is hidden. To bring it back, open Filters, Playlist, Hidden songs.':t.n+' is back.'));panel()}
+ if(id==='hd'){const h=!TG[t.id]?.hide;save('tags',t.id,{hide:h});chain['tags/'+t.id]?.then(()=>TG[t.id]?.hide===h&&say(h?t.n+' is hidden. To bring it back, open Filters, Playlist, Hidden songs.':t.n+' is back.'));panel()}
  if(id==='x'){flush();sel=null;panel();draw()}
  if(id==='hf'||id==='db'){const b=bpm(t).v;if(b){save('tags',t.id,{bpm:Math.round(id==='hf'?b/2:b*2)});panel()}}
  if(id==='un'&&last){const l=last;last=null;const S=l.col==='tags'?TG:AC,clear={};for(const k in S[l.id])clear[k]=null;save(l.col,l.id,{...clear,...l.prev},1);panel()}
