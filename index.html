@@ -3,7 +3,7 @@
 <title>Latin DJ Library</title>
 <meta name="description" content="Salsa and bachata DJ library.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="theme-color" content="#17110b">
-<script src="config.js"></script><script src="supabase.js"></script><script src="backend.js"></script>
+<script src="config.js"></script><script src="know.js"></script><script src="supabase.js"></script><script src="backend.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..110,400..800&display=swap">
 <style>
@@ -90,7 +90,7 @@ h1{font-size:clamp(24px,3.4vw,34px);font-stretch:85%;font-weight:750;line-height
 main{flex:1;display:flex;min-height:0;border-top:1px solid var(--line)}
 #list{flex:1;overflow-y:auto}
 .t{display:grid;grid-template-columns:minmax(0,1fr) 180px 140px 58px 60px;gap:14px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:9px 20px 9px 2px;min-height:58px}
-.t .n small{font-size:12px;font-weight:500;font-stretch:100%;line-height:1}.mt{flex:none;align-self:center;width:104px;margin-right:16px;min-height:44px;border:1px solid var(--brass);border-radius:8px;background:none;color:var(--brass);font-size:14px;font-weight:650;padding:2px 6px}.mt:hover,.mt[aria-pressed=true]{background:var(--brass);color:var(--on)}.mt[title^=No]{border-color:var(--line);color:var(--dim);font-weight:500}.mt[title^=No]:hover{background:var(--up)}
+.t .n.e{color:#cbb894}.t .n small{font-size:12px;font-weight:500;font-stretch:100%;line-height:1}.mt{flex:none;align-self:center;width:104px;margin-right:16px;min-height:44px;border:1px solid var(--brass);border-radius:8px;background:none;color:var(--brass);font-size:14px;font-weight:650;padding:2px 6px}.mt:hover,.mt[aria-pressed=true]{background:var(--brass);color:var(--on)}.mt[title^=No]{border-color:var(--line);color:var(--dim);font-weight:500}.mt[title^=No]:hover{background:var(--up)}
 .r:has(>.on){background:#35260f}.r{display:flex;border-bottom:1px solid #2a1f13}.f{flex:none;width:52px;border:0;background:none;padding:0;display:grid;place-items:center}.f path,#fh path{fill:none;stroke:#7a6344;stroke-width:1.600;stroke-linejoin:round}.f:hover path{stroke:var(--brass)}.f.sg path{stroke:#f2743a;stroke-dasharray:2.500 2}.f[aria-pressed=true] path{fill:#f2743a;stroke:#f2743a}
 #fh svg,#ph svg{width:18px;height:18px;vertical-align:-3px;margin-right:6px}#fh path,#ph path{fill:#f2743a;stroke:none}#fh[aria-pressed=true] path,#ph[aria-pressed=true] path{fill:var(--on)}
 .t:hover{background:var(--up)}.t.on{background:#35260f}
@@ -168,7 +168,7 @@ const keyN=k=>CAM[k]?parseInt(CAM[k])*2+(CAM[k].endsWith('B')?1:0):99;
 const fits=(a,b)=>{const x=CAM[a],y=CAM[b];if(!x||!y)return false;const n=parseInt(x),m=parseInt(y),d=Math.min((n-m+12)%12,(m-n+12)%12);return d===0||(d===1&&x.slice(-1)===y.slice(-1))};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 
-let lib=store.get('lib',{t:[],at:0,hid:0}),PL=[],SKIP=[],plOk=false,SE={},seAt='',TG={},AC={},tgOk=false,acOk=false,db=null,mcp=null,sel=null,limit=120,last=null,busy=false,shown=[],artSrc=null,EX={};
+let lib=store.get('lib',{t:[],at:0,hid:0}),PL=[],SKIP=[],plOk=false,SE={},seAt='',TG={},AC={},tgOk=false,acOk=false,db=null,mcp=null,sel=null,limit=120,last=null,busy=false,shown=[],artSrc=null,EX={},FD={rows:{},artists:{}};
 let F=Object.assign({f:'all',q:'',g:'',c:'',p:'',so:'name',k:'',i:[],ia:false,sg:false,m:'',a:'',h:false,r:false,b:false,s:false,lo:0,hi:0},store.get('fil',{}));
 const say=(m,bad)=>{$('msg').textContent=m;$('msg').className=bad?'bad':''};
 
@@ -185,12 +185,17 @@ const sugg=(t,p)=>{if(t.p.includes(p.uri))return false;const n=norm(sndN(p));ret
 const hasS=(t,u)=>t.p.includes(u)||(F.sg&&sugg(t,PL.find(p=>p.uri===u)||{name:'',uri:''}));
 // A mixed playlist such as Shazams carries pick:{songId:'s'|'b'|1|0}: salsa, bachata, already sorted elsewhere, or leave out.
 const fam=t=>plOf(t).some(p=>p.fam==='bachata'||p.pick?.[t.id]==='b')||t.fm==='b'?'bachata':'salsa';
+// Suggested genres: first the style shared by all your sorted songs by that artist (two or more), then general knowledge in know.js.
+const flip=d=>{const o={};for(const k in d||{})d[k].split(';').forEach(n=>o[n]=k);return o},KG=flip(window.KNOW?.g),KC=flip(window.KNOW?.c);
+let og=null;const ownG=()=>{if(og)return og;const c={};og={};lib.t.forEach(t=>{const g=TG[t.id]?.genre||plOf(t).find(p=>p.genre)?.genre,a=t.a[0]?.id;if(g&&a)(c[a]??=[]).push(g)});for(const a in c)if(c[a].length>1&&c[a].every(g=>g===c[a][0]))og[a]=c[a][0];return og};
 function genre(t){const g=TG[t.id]?.genre;if(g)return{v:g,ok:1,src:'Confirmed by you'};
  const n=norm(SE[t.id]?.n),m=n&&RX.find(r=>r[0].test(n));if(m)return{v:m[1],src:'From your Serato note'};
  const p=plOf(t).find(p=>p.genre);if(p)return{v:p.genre,src:'From your playlist “'+p.name+'”'};
+ const a=t.a[0],o=a&&ownG()[a.id];if(o)return{v:o,src:'Suggested from your other songs by '+a.n+', please check'};
+ const k=a&&KG[norm(a.n)];if(k&&/^Bachata/.test(k)===(fam(t)==='bachata'))return{v:k,src:'Suggested as the usual style of '+a.n+', please check'};
  return{v:'',src:'Not set yet'}}
 function artC(t){for(const a of t.a){if(AC[a.id]?.country)return{v:AC[a.id].country,ok:1,src:'Confirmed by you for '+a.n}}
- const a=t.a[0],c=a&&AR[norm(a.n)];return c?{v:c,src:'Suggested for '+a.n+', please check'}:{v:'',src:'Not set yet'}}
+ const a=t.a[0],c=a&&AR[norm(a.n)],w=a&&FD.artists[a.id];return c?{v:c,src:'Suggested for '+a.n+', please check'}:w?.c?{v:w.c,src:'Suggested for '+a.n+' by '+w.s+', please check'}:a&&KC[norm(a.n)]?{v:KC[norm(a.n)],src:'Suggested for '+a.n+', please check'}:{v:'',src:'Not set yet'}}
 const songC=t=>TG[t.id]?.song||'';
 // Popular: your own click wins; otherwise a Serato note such as "UNIVERSAL" lights the flame.
 const hot=t=>TG[t.id]?.hot??/\bun\w{0,3}versal\b|widely known|well known song/.test(norm(SE[t.id]?.n));
@@ -200,17 +205,17 @@ const maybe=t=>TG[t.id]?.hot===undefined&&!hot(t)&&(clc[t.id]??=CL.some(([n,a])=
 const FL='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12.6 2c.5 3.6-1.2 5.300-2.900 7.200C8 11 6 13 6 16a6.500 6.500 0 0 0 13 0c0-3.400-1.900-5.600-3.300-7.600-.2 1.500-.8 2.500-1.800 3.200.4-3.500.4-6.900-1.300-9.600z"/></svg>';
 const flame=t=>{const h=hot(t),m=maybe(t);return`<button class="f${m?' sg':''}" data-hot="${esc(t.id)}" aria-pressed="${h}" aria-label="Popular: ${esc(t.n)}" title="${h?'Popular. Click to remove':m?'Widely known. Click to confirm it as popular':'Mark as popular'}">${FL}</button>`};
 // EX holds BPM and key from an old Spotify export: {songId:[bpm,key]}. Used only where you and Serato have nothing.
-const keyS=t=>TG[t.id]?.key?{v:TG[t.id].key,ok:1,src:'Set by you'}:EX[t.id]?.[1]?{v:EX[t.id][1],src:'Spotify’s guess from your old export. Pick a key to correct it.'}:{v:'',src:'Not set yet'};
+const keyS=t=>TG[t.id]?.key?{v:TG[t.id].key,ok:1,src:'Set by you'}:EX[t.id]?.[1]?{v:EX[t.id][1],src:'Spotify’s guess from your old export. Pick a key to correct it.'}:FD.rows[t.id]?.[1]?{v:FD.rows[t.id][1],src:'Estimate from AcousticBrainz. Pick a key to correct it.'}:{v:'',src:'Not set yet'};
 const key=t=>keyS(t).v;
 const country=t=>songC(t)||artC(t).v;
 // Another copy of the same recording (same title and artist, length within 3 seconds) can lend its BPM.
 let dup=null;const dkc={},dk=t=>dkc[t.id]??=norm(t.n.replace(/\s-\s[^-]*remaster[^-]*$/i,''))+'|'+(t.a[0]?.id||'');
 const twin=t=>{if(!dup){dup={};lib.t.forEach(x=>{if(TG[x.id]?.bpm||SE[x.id]?.b||EX[x.id]?.[0])(dup[dk(x)]??=[]).push(x)})}return dup[dk(t)]?.find(x=>x.id!==t.id&&x.ms&&Math.abs(x.ms-t.ms)<=3000)};
 function bpm(t){const m=TG[t.id]?.bpm;if(m)return{v:m,src:'Set by you'};
- const s=SE[t.id]?.b,x=EX[t.id]?.[0],r=s||x||t.b;if(!r){const w=twin(t);return w?{v:bpm(w).v,src:'Copied from another copy of this song in your library'}:{v:0,src:'No BPM found'}}
- const w=s?'Serato':x?'Spotify (your old export)':'Spotify',g=norm(genre(t).v);
- if(fam(t)==='salsa'&&r<115&&!/cha cha|bolero|not salsa|boogaloo/.test(g))return{v:Math.round(r*2),src:w+' says '+Math.round(r)+', doubled to salsa count'};
- return{v:Math.round(r),src:'From '+w}}
+ const s=SE[t.id]?.b,x=EX[t.id]?.[0],tw=s||x||t.b?null:twin(t),f=FD.rows[t.id]?.[0],r=s||x||t.b||(tw?0:f);if(!r)return tw?{v:bpm(tw).v,src:'Copied from another copy of this song in your library'}:{v:0,src:'No BPM found'};
+ const est=!(s||x||t.b),w=est?'AcousticBrainz':s?'Serato':x?'Spotify (your old export)':'Spotify',g=norm(genre(t).v);
+ if(fam(t)==='salsa'&&r<115&&!/cha cha|bolero|not salsa|boogaloo/.test(g))return{v:Math.round(r*2),src:w+' says '+Math.round(r)+', doubled to salsa count'+(est?'. An estimate, so check it by ear':''),est};
+ return{v:Math.round(r),src:'From '+w+(est?'. An estimate, so check it by ear':''),est}}
 const review=t=>!(genre(t).ok&&(artC(t).ok));
 
 function filt(skip){const q=norm(F.q),ar=norm(F.a),mb=F.m&&by(F.m)?bpm(by(F.m)).v:0;return lib.t.filter(t=>{
@@ -225,7 +230,7 @@ const cmp={name:(a,b)=>a.n.localeCompare(b.n),artist:(a,b)=>(a.a[0]?.n||'').loca
 function opts(el,first,vals,cur){const c={};vals.forEach(v=>c[v||'-']=(c[v||'-']||0)+1);if(cur&&!c[cur])c[cur]=0;
  el.innerHTML='<option value="">'+first+'</option>'+Object.keys(c).filter(k=>k!=='-').sort().map(k=>`<option value="${esc(k)}">${esc(k)} (${c[k]})</option>`).join('')+(c['-']?`<option value="-">Not set (${c['-']})</option>`:'');el.value=cur}
 const rowH=t=>{const g=genre(t),sc=songC(t),ac=artC(t),b=bpm(t),nt=[TG[t.id]?.note,SE[t.id]?.n].filter((x,i,l)=>x&&l.indexOf(x)===i).join(' · '),ky=key(t);
- return`<b>${esc(t.n)}</b><small>${esc(t.a.map(a=>a.n).join(', '))}${(x=>x.length?' · <i>'+esc(x.join(', '))+' suggested</i>':'')(F.sg?F.i.filter(u=>!t.p.includes(u)&&hasS(t,u)).map(u=>sndN(PL.find(p=>p.uri===u))):[])}${nt?' · <em>'+esc(nt)+'</em>':''}</small>`.replace(/^/,'<div>')+`</div><span class="g ${g.ok?'':'s'}">${esc(g.v||'No genre')}</span><span class="c ${sc||ac.ok?'':'s'}">${esc(sc||ac.v||'No country')}</span><span class="k ${keyS(t).ok?'':'s'}">${ky?esc(ky)+'<small>'+CAM[ky]+'</small>':'–'}</span><span class="n">${b.v||'–'}<small>BPM</small></span>`};
+ return`<b>${esc(t.n)}</b><small>${esc(t.a.map(a=>a.n).join(', '))}${(x=>x.length?' · <i>'+esc(x.join(', '))+' suggested</i>':'')(F.sg?F.i.filter(u=>!t.p.includes(u)&&hasS(t,u)).map(u=>sndN(PL.find(p=>p.uri===u))):[])}${nt?' · <em>'+esc(nt)+'</em>':''}</small>`.replace(/^/,'<div>')+`</div><span class="g ${g.ok?'':'s'}">${esc(g.v||'No genre')}</span><span class="c ${sc||ac.ok?'':'s'}">${esc(sc||ac.v||'No country')}</span><span class="k ${keyS(t).ok?'':'s'}">${ky?esc(ky)+'<small>'+CAM[ky]+'</small>':'–'}</span><span class="n${b.est?' e':''}"${b.est?' title="Estimated BPM. Open the song to check it"':''}>${b.est?'~':''}${b.v||'–'}<small>BPM</small></span>`};
 // The slider covers 70 to 230 in steps of 10; the first band is everything under 80, the last 220 and up. Its ends mean "no limit".
 $('sc5').innerHTML=Array.from({length:15},(_,i)=>{const v=80+i*10,x=(v-70)/1.6;return`<i class="m" style="left:${x}%"></i><span data-v="${v}" class="${v%20?'o':''}" style="left:${x}%">${v}</span>`}).join('');
 // A range saved from the older 5 BPM slider widens to the nearest tens.
@@ -234,7 +239,7 @@ function slide(){const a=F.hi?Math.max(70,F.lo):70,b=F.hi?Math.min(230,F.hi):230
  $('sc5').querySelectorAll('span').forEach(e=>{const v=+e.dataset.v;e.classList.toggle('in',v>=a&&v<=b)});
  $('lo').style.zIndex=a>150?2:1;$('hi').style.zIndex=1;$('slf').style.left=(a-70)/1.6+'%';$('slf').style.right=(230-b)/1.6+'%';
  $('slo').textContent=!F.hi?'All BPMs':a===70?'Under '+b+' BPM':b===230?a+' BPM and up':a+' to '+(b-1)+' BPM'}
-function draw(){dup=null;store.set('fil',F);
+function draw(){dup=og=null;store.set('fil',F);
  const base=filt(1),bins=Array.from({length:16},()=>[0,0]);base.forEach(t=>{const b=bpm(t).v;if(b)bins[Math.max(0,Math.min(15,Math.floor((b-70)/10)))][fam(t)==='bachata'?1:0]++});
  const mx=Math.max(1,...bins.map(x=>x[0]+x[1]));
  $('tempo').innerHTML=bins.map((x,i)=>{const lo=i?70+i*10:1,hi=i===15?999:80+i*10,n=x[0]+x[1],on=!F.hi||(lo>=F.lo&&hi<=F.hi);return`<button data-lo="${lo}" data-hi="${hi}" class="${on?'':'off'}" aria-label="${i?lo:'under 80'}${i===15?' and up':i?' to '+(hi-1):''} BPM, ${n} songs"><span>${n}</span><i class="ba" style="height:${x[1]/mx*100}%"></i><i style="height:${x[0]/mx*100}%"></i></button>`}).join('');
@@ -433,6 +438,7 @@ const icon=()=>{const c=document.createElement('canvas');c.width=c.height=256;co
  db.doc('serato/data').onSnapshot(s=>{if(s.exists){SE=s.data().rows||{};seAt=s.data().imported}soon()},dead);
  db.collection('config').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.id.startsWith('set_'))o[d.id]=d.data()});SL={...o,...SD};if(!s.metadata.fromCache){if(!cur())cs=live()[0]||'';if(Object.keys(SD).length)sendSets()}setP();mark()},dead);
  db.doc('config/classics').onSnapshot(s=>{if(s.exists){CL=s.data().list||[];for(const k in clc)delete clc[k];soon()}},dead);
+ db.doc('config/found').onSnapshot(s=>{if(s.exists){const d=s.data();FD={rows:d.rows||{},artists:d.artists||{}};soon()}},dead);
  db.doc('config/tempo').onSnapshot(s=>{if(s.exists){EX=s.data().rows||{};soon()}},dead);
  const col=(n,set)=>db.collection(n).onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());set(o,!s.metadata.fromCache);soon()},dead);
  const re=()=>{if(sel&&!$('pan').contains(document.activeElement))panel()};
