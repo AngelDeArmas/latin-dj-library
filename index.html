@@ -92,7 +92,7 @@ main{flex:1;display:flex;min-height:0;border-top:1px solid var(--line)}
 .t em{font-style:normal;color:var(--brass)}
 .t span{font-size:14px}
 .t .s{color:var(--dim);font-style:italic}
-.t .k{text-align:right;font-weight:650;color:var(--rose);line-height:1.2}.t .k small{font-size:13px}
+.t .k{text-align:right;font-weight:650;color:var(--rose);line-height:1.2}.t .k.s{color:#b98c7f}.t .k small{font-size:13px}
 .t .n{font-size:22px;font-weight:700;font-stretch:80%;text-align:right;font-variant-numeric:tabular-nums}
 #more{margin:16px 20px 30px}
 #empty{padding:40px 20px;max-width:56ch}
@@ -153,7 +153,7 @@ const keyN=k=>CAM[k]?parseInt(CAM[k])*2+(CAM[k].endsWith('B')?1:0):99;
 const fits=(a,b)=>{const x=CAM[a],y=CAM[b];if(!x||!y)return false;const n=parseInt(x),m=parseInt(y),d=Math.min((n-m+12)%12,(m-n+12)%12);return d===0||(d===1&&x.slice(-1)===y.slice(-1))};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 
-let lib=store.get('lib',{t:[],at:0,hid:0}),PL=[],plOk=false,SE={},seAt='',TG={},AC={},tgOk=false,acOk=false,db=null,mcp=null,sel=null,limit=120,last=null,busy=false,shown=[],artSrc=null;
+let lib=store.get('lib',{t:[],at:0,hid:0}),PL=[],plOk=false,SE={},seAt='',TG={},AC={},tgOk=false,acOk=false,db=null,mcp=null,sel=null,limit=120,last=null,busy=false,shown=[],artSrc=null,EX={};
 let F=Object.assign({f:'all',q:'',g:'',c:'',p:'',so:'name',k:'',m:'',a:'',h:false,r:false,s:false,lo:0,hi:0},store.get('fil',{}));
 const say=(m,bad)=>{$('msg').textContent=m;$('msg').className=bad?'bad':''};
 
@@ -171,11 +171,13 @@ const songC=t=>TG[t.id]?.song||'';
 const hot=t=>TG[t.id]?.hot??/\bun\w{0,3}versal\b|widely known|well known song/.test(norm(SE[t.id]?.n));
 const FL='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12.6 2c.5 3.6-1.2 5.300-2.900 7.200C8 11 6 13 6 16a6.500 6.500 0 0 0 13 0c0-3.400-1.900-5.600-3.300-7.600-.2 1.500-.8 2.500-1.800 3.200.4-3.500.4-6.900-1.300-9.600z"/></svg>';
 const flame=t=>{const h=hot(t);return`<button class="f" data-hot="${esc(t.id)}" aria-pressed="${h}" aria-label="Popular: ${esc(t.n)}" title="${h?'Popular. Click to remove':'Mark as popular'}">${FL}</button>`};
-const key=t=>TG[t.id]?.key||'';
+// EX holds BPM and key from an old Spotify export: {songId:[bpm,key]}. Used only where you and Serato have nothing.
+const keyS=t=>TG[t.id]?.key?{v:TG[t.id].key,ok:1,src:'Set by you'}:EX[t.id]?.[1]?{v:EX[t.id][1],src:'Spotify’s guess from your old export. Pick a key to correct it.'}:{v:'',src:'Not set yet'};
+const key=t=>keyS(t).v;
 const country=t=>songC(t)||artC(t).v;
 function bpm(t){const m=TG[t.id]?.bpm;if(m)return{v:m,src:'Set by you'};
- const s=SE[t.id]?.b,r=s||t.b;if(!r)return{v:0,src:'No BPM found'};
- const w=s?'Serato':'Spotify',g=norm(genre(t).v);
+ const s=SE[t.id]?.b,x=EX[t.id]?.[0],r=s||x||t.b;if(!r)return{v:0,src:'No BPM found'};
+ const w=s?'Serato':x?'Spotify (your old export)':'Spotify',g=norm(genre(t).v);
  if(fam(t)==='salsa'&&r<115&&!/cha cha|bolero|not salsa|boogaloo/.test(g))return{v:Math.round(r*2),src:w+' says '+Math.round(r)+', doubled to salsa count'};
  return{v:Math.round(r),src:'From '+w}}
 const review=t=>!(genre(t).ok&&(artC(t).ok));
@@ -192,7 +194,7 @@ const cmp={name:(a,b)=>a.n.localeCompare(b.n),artist:(a,b)=>(a.a[0]?.n||'').loca
 function opts(el,first,vals,cur){const c={};vals.forEach(v=>c[v||'-']=(c[v||'-']||0)+1);if(cur&&!c[cur])c[cur]=0;
  el.innerHTML='<option value="">'+first+'</option>'+Object.keys(c).filter(k=>k!=='-').sort().map(k=>`<option value="${esc(k)}">${esc(k)} (${c[k]})</option>`).join('')+(c['-']?`<option value="-">Not set (${c['-']})</option>`:'');el.value=cur}
 const rowH=t=>{const g=genre(t),sc=songC(t),ac=artC(t),b=bpm(t),nt=[TG[t.id]?.note,SE[t.id]?.n].filter((x,i,l)=>x&&l.indexOf(x)===i).join(' · '),ky=key(t);
- return`<b>${esc(t.n)}</b><small>${esc(t.a.map(a=>a.n).join(', '))}${nt?' · <em>'+esc(nt)+'</em>':''}</small>`.replace(/^/,'<div>')+`</div><span class="g ${g.ok?'':'s'}">${esc(g.v||'No genre')}</span><span class="c ${sc||ac.ok?'':'s'}">${esc(sc||ac.v||'No country')}</span><span class="k">${ky?esc(ky)+'<small>'+CAM[ky]+'</small>':'–'}</span><span class="n">${b.v||'–'}<small>BPM</small></span>`};
+ return`<b>${esc(t.n)}</b><small>${esc(t.a.map(a=>a.n).join(', '))}${nt?' · <em>'+esc(nt)+'</em>':''}</small>`.replace(/^/,'<div>')+`</div><span class="g ${g.ok?'':'s'}">${esc(g.v||'No genre')}</span><span class="c ${sc||ac.ok?'':'s'}">${esc(sc||ac.v||'No country')}</span><span class="k ${keyS(t).ok?'':'s'}">${ky?esc(ky)+'<small>'+CAM[ky]+'</small>':'–'}</span><span class="n">${b.v||'–'}<small>BPM</small></span>`};
 // The slider covers 75 to 225 in steps of 5. Its ends mean "no limit".
 function slide(){const a=F.hi?Math.max(75,F.lo):75,b=F.hi?Math.min(225,F.hi):225;if(document.activeElement!==$('lo')||+$('lo').value!==a)$('lo').value=a;$('hi').value=b;
  $('lo').style.zIndex=a>150?2:1;$('hi').style.zIndex=1;$('slf').style.left=(a-75)/1.5+'%';$('slf').style.right=(225-b)/1.5+'%';
@@ -227,7 +229,7 @@ function panel(){const t=by(sel),p=$('pan');p.hidden=!t;if(!t)return;const g=gen
  <h2>${esc(t.n)}</h2><p>${esc(t.a.map(a=>a.n).join(', '))}<br>${esc(t.al)} · ${m}:${sc}</p>
  <div class="two"><div><label for="eb">Dance BPM</label><input id="eb" type="number" inputmode="numeric" min="40" max="260" value="${b.v||''}" placeholder="–" ${dis}></div>
  <div><label for="ek">Key</label><select id="ek" ${dis}><option value="">Not set</option>${KEYS.map(p=>p.map(k=>`<option value="${k}" ${k===ky?'selected':''}>${k} · ${CAM[k]}</option>`).join('')).join('')}</select></div></div>
- <div class="act" style="margin:8px 0 0"><button class="b go" id="mp">BPM Match</button><button class="b" id="tap" ${dis}>Tap tempo</button><button class="b" id="hf" ${dis}>Half</button><button class="b" id="db" ${dis}>Double</button></div><div class="src" id="bs">${esc(b.src)}</div>
+ <div class="act" style="margin:8px 0 0"><button class="b go" id="mp">BPM Match</button><button class="b" id="tap" ${dis}>Tap tempo</button><button class="b" id="hf" ${dis}>Half</button><button class="b" id="db" ${dis}>Double</button></div><div class="src"><span id="bs">${esc(b.src)}</span><br>Key: <span id="ks">${esc(keyS(t).src)}</span></div>
  <label for="en" class="nl">Notes</label><textarea id="en" rows="6" placeholder="Energy, solos, breaks, where to mix in or out…" ${dis}>${esc(TG[t.id]?.note||'')}</textarea><div class="src" id="ns">Saves as you type.</div>
  ${s?.n?`<p class="sn"><b>Serato note</b><br>${esc(s.n)}</p>`:''}
  <label for="eg">Genre</label><input id="eg" list="dg" value="${esc(g.v)}" ${dis}><div class="src">${esc(g.src)}</div>
@@ -254,7 +256,7 @@ let taps=[];const tap=t=>{const n=performance.now();if(taps.length&&(n-taps[taps
 $('pan').addEventListener('change',e=>{const t=by(sel),v=e.target.value;if(!t)return;switch(e.target.id){
  case'eb':save('tags',t.id,{bpm:Math.round(+v)||null});$('bs').textContent=bpm(t).src;break;case'eg':save('tags',t.id,{genre:canon(v,GEN)});break;
  case'ea':if(t.a[0])save('artists',t.a[0].id,{country:canon(v,CTY),name:t.a[0].n});break;case'es':save('tags',t.id,{song:canon(v,CTY)});break;
- case'ek':save('tags',t.id,{key:v});break;case'en':flush();break;case'eo':save('tags',t.id,{owned:e.target.checked||null});break;default:return}
+ case'ek':save('tags',t.id,{key:v});$('ks').textContent=keyS(t).src;if(!v)e.target.value=key(t);break;case'en':flush();break;case'eo':save('tags',t.id,{owned:e.target.checked||null});break;default:return}
  const u=$('un');if(u)u.hidden=false});
 $('pan').addEventListener('click',e=>{const t=by(sel),go=e.target.closest('[data-go]');if(go)return pick(go.dataset.go,1);if(!t)return;const id=e.target.id;
  if(e.target.closest('#ph'))return setHot(t);
@@ -326,6 +328,7 @@ const icon=()=>{const c=document.createElement('canvas');c.width=c.height=256;co
  const dead=e=>{clearTimeout(slow);say('Saved data is unavailable: '+e.message,1)};
  db.doc('config/playlists').onSnapshot(s=>{if(s.exists)PL=s.data().list.map(x=>({...x}));if(!s.metadata.fromCache){plOk=true;clearTimeout(slow);if(!tried){tried=true;if(!PL.length)say('Add your playlists under Sources to begin.');else if(Date.now()-lib.at>432e5)sync();else fresh()}}if(!busy)soon()},dead);
  db.doc('serato/data').onSnapshot(s=>{if(s.exists){SE=s.data().rows||{};seAt=s.data().imported}soon()},dead);
+ db.doc('config/tempo').onSnapshot(s=>{if(s.exists){EX=s.data().rows||{};soon()}},dead);
  const col=(n,set)=>db.collection(n).onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());set(o,!s.metadata.fromCache);soon()},dead);
  const re=()=>{if(sel&&!$('pan').contains(document.activeElement))panel()};
  col('tags',(o,k)=>{TG=o;if(k&&!tgOk){tgOk=true;panel()}else re()});col('artists',(o,k)=>{AC=o;if(k&&!acOk){acOk=true;panel()}else re()});
