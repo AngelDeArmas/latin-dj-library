@@ -49,6 +49,11 @@ const tools = {
     return { status: 'READY', entities: e.map(t => ({ ...track(t), bpm: bpm[t.id] })), pagination: { next_cursor: d.next ? cursor + 50 : null } };
   },
   async get_entity({ uris }) { const d = await get(`/playlists/${uris[0].split(':').pop()}?fields=name`); return { entities: [{ name: d.name }] } },
+  async my_playlists() {
+    const me = (await get('/me')).id, out = [];
+    for (let o = 0; o < 1000; o += 50) { const d = await get('/me/playlists?limit=50&offset=' + o); out.push(...(d.items || []).filter(p => p?.owner?.id === me)); if (!d.next) break }
+    return { playlists: out.map(p => ({ uri: 'spotify:playlist:' + p.id, name: p.name })) };
+  },
   get_currently_playing: () => get('/me/player/currently-playing')
 };
 
