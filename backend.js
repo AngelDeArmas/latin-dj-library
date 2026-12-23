@@ -73,6 +73,7 @@ async function pull() {
 const put = async rows => { const { error } = await sb.from('docs').upsert(rows.map(([path, data]) => ({ path, data, updated_at: new Date().toISOString() })), { onConflict: 'user_id,path' }); if (error) throw error; rows.forEach(([k, v]) => cache.set(k, v)); ls.set('docs', [...cache]); fire() };
 const sub = f => { subs.push(f); setTimeout(f, 0) };
 const db = {
+  many: async rows => { for (let i = 0; i < rows.length; i += 400) await put(rows.slice(i, i + 400).map(([p, d]) => [p, JSON.parse(JSON.stringify(d))])) },
   doc: p => ({ onSnapshot: f => sub(() => f(snap(p))), set: d => put([[p, JSON.parse(JSON.stringify(d))]]) }),
   collection: c => ({ onSnapshot: f => sub(() => f({ docs: [...cache.keys()].filter(k => k.startsWith(c + '/')).map(snap), metadata: { fromCache: !loaded } })) })
 };
