@@ -4,7 +4,7 @@
 <meta name="description" content="Salsa and bachata DJ library.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="theme-color" content="#17110b">
 <script src="config.js"></script><script src="know.js"></script><script src="ask.js"></script><script src="supabase.js"></script><script src="backend.js"></script>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Latin DJ">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..110,400..800&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#17110b;--up:#221910;--line:#3d2e1c;--ink:#f6ecdb;--dim:#bda98a;--brass:#e0aa46;--rose:#e27d6d;--on:#1b1207}
@@ -23,8 +23,8 @@ input,select,textarea{background:#0f0b07;border:1px solid var(--line);border-rad
 a{color:var(--brass)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
-<style>#login{position:fixed;inset:0;z-index:9;background:var(--bg);display:grid;place-content:center;padding:20px}#login form{display:grid;gap:10px;width:min(340px,86vw)}#login h2{font-size:34px;font-stretch:85%;margin:0 0 6px;line-height:1.05}#lmsg{color:var(--dim);max-width:340px}</style>
-<div id="login" hidden><h2>Latin DJ library</h2><form id="lf"><label for="lem">Email</label><input id="lem" type="email" autocomplete="email" required><button class="b go" id="lb">Email me a sign-in link</button></form><p id="lmsg" role="status"></p></div>
+<style>#login label{color:var(--dim);font-size:15px}#login #pf{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}#lhs{max-width:340px;margin-top:18px;padding:12px 14px;border:1px solid var(--brass);border-radius:10px;font-size:15px}.hs ol{margin:6px 0 0;padding-left:20px}.hs li{margin:3px 0}#login{overflow:auto;position:fixed;inset:0;z-index:9;background:var(--bg);display:grid;place-content:center;padding:20px}#login form{display:grid;gap:10px;width:min(340px,86vw)}#login h2{font-size:34px;font-stretch:85%;margin:0 0 6px;line-height:1.05}#lmsg{color:var(--dim);max-width:340px}</style>
+<div id="login" hidden><h2>Latin DJ library</h2><form id="lf"><label for="lem">Email</label><input id="lem" type="email" autocomplete="email" required><button class="b go" id="lb">Email me a sign-in link</button></form><p id="lmsg" role="status"></p><form id="pf" hidden><label for="pli">On an iPhone home screen app? Press and hold the link in the email, choose Copy Link, and paste it here.</label><input id="pli" autocomplete="off" autocapitalize="off" placeholder="Paste the link" required><button class="b">Sign in with this link</button></form><div id="lhs" hidden></div></div>
 <style>
 header{padding:14px 20px 0;flex:none}
 .top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
@@ -38,7 +38,7 @@ h1{font-size:clamp(24px,3.4vw,34px);font-stretch:85%;font-weight:750;line-height
 #tempo button.off i{opacity:.25}
 #tempo button:hover{background:var(--up)}#tempo button{position:relative}#tempo span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--bg);color:var(--ink);border-radius:6px;padding:0 7px;font-size:16px;font-weight:700;line-height:24px;font-variant-numeric:tabular-nums;opacity:0;pointer-events:none;z-index:1}#tempo button:hover span,#tempo button:focus-visible span{opacity:1}
 #sc5{position:relative;height:30px;margin-top:-4px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--dim)}#sc5 i{position:absolute;top:0;width:1px;height:5px;background:#7a6344}#sc5 i.m{height:9px;background:var(--dim)}#sc5 span{position:absolute;top:9px;transform:translateX(-50%);line-height:20px}#sc5 .in{color:var(--ink)}
-@media(max-width:760px){#sc5 .o{display:none}}
+@media(max-width:760px),(max-height:500px){#sc5 .o{display:none}}
 #ax{padding-bottom:8px;display:flex;justify-content:center;align-items:baseline;font-size:13px;color:var(--dim)}#ax output{font-size:17px;font-weight:700;color:var(--ink)}
 #sl{position:relative;height:32px}#sl::before,#slf{content:"";position:absolute;top:13px;height:6px;border-radius:3px;left:0;right:0;background:var(--line)}#slf{background:var(--brass)}
 #sl input{position:absolute;left:-13px;width:calc(100% + 26px);top:0;height:32px;min-height:0;margin:0;padding:0;border:0;background:none;-webkit-appearance:none;appearance:none;pointer-events:none}
@@ -55,7 +55,7 @@ h1{font-size:clamp(24px,3.4vw,34px);font-stretch:85%;font-weight:750;line-height
 .fil{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:8px 0 12px}.fil label{font-size:13px;color:var(--dim)}.fil input,.fil select{display:block;font-size:16px;color:var(--ink);margin-top:2px}
 .row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-bottom:10px}
 .row2 #count{margin-left:auto;color:var(--dim);font-size:14px}
-@media(max-width:760px){header{padding:10px 14px 0}.bar{grid-template-columns:minmax(0,1fr) auto}.bar #q{grid-column:1/-1}.fil{grid-template-columns:1fr 1fr}.fil label:first-child{grid-column:1/-1}#tempo{height:28px}.row2 .b{padding:0 10px;font-size:14px}}
+@media(max-width:760px),(max-height:500px){header{padding:10px 14px 0}.bar{grid-template-columns:minmax(0,1fr) auto}.bar #q{grid-column:1/-1}.fil{grid-template-columns:1fr 1fr}.fil label:first-child{grid-column:1/-1}#tempo{height:28px}.row2 .b{padding:0 10px;font-size:14px}}
 </style>
 <header>
  <div class="top"><h1>Latin DJ library</h1>
@@ -78,13 +78,13 @@ h1{font-size:clamp(24px,3.4vw,34px);font-stretch:85%;font-weight:750;line-height
  <div id="sl"><i id="slf"></i><input type="range" id="lo" min="70" max="230" step="10" value="70" aria-label="Lowest BPM"><input type="range" id="hi" min="70" max="230" step="10" value="230" aria-label="Highest BPM"></div>
  <div id="sc5" aria-hidden="true"></div>
  <div id="ax"><output id="slo" for="lo hi">All BPMs</output><button class="b" id="bx" hidden>Reset</button></div>
- <div id="fpan" hidden>
+ <div id="fpan" hidden><div id="fhd"><b>Filters</b><button class="b" id="fcl">Clear</button></div>
  <div id="snw" hidden><div class="sh"><span id="snl">Sound</span><button class="b" id="sgb" aria-pressed="false" hidden></button><button class="b" id="sna" hidden></button></div><div id="snd" role="group" aria-labelledby="snl"></div></div>
  <div class="fil">
   <label>Artist<input id="fa" list="da" placeholder="Type a name" autocomplete="off"></label>
   <label>Genre<select id="fg"></select></label><label>Country<select id="fc"></select></label>
   <label>Key<select id="fk"></select></label><label>Playlist<select id="fp"></select></label>
- </div></div>
+ </div><div id="fdn"><button class="b go" id="fgo">Show songs</button></div></div>
 </header>
 <style>
 main{flex:1;display:flex;min-height:0;border-top:1px solid var(--line)}
@@ -118,7 +118,7 @@ aside label{display:block;font-size:14px;color:var(--dim);margin:12px 0 4px}
 .mix button{display:flex;justify-content:space-between;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 0;text-align:left;font-size:15px;min-height:44px}
 aside h3{font-size:16px;margin:20px 0 4px}
 @media(max-width:1000px){.t{grid-template-columns:minmax(0,1fr) 110px 95px 46px 48px;gap:10px}aside{width:340px}}
-@media(max-width:760px){.t{grid-template-columns:auto minmax(0,1fr) 44px 52px;padding:9px 8px 9px 0;gap:2px 8px}.f{width:40px}.mt{width:60px;margin-right:10px;font-size:13px;line-height:1.15}.t div{grid-column:1/3}.t .g{grid-row:2;grid-column:1}.t .c{grid-row:2;grid-column:2}.t .k{grid-row:1/3;grid-column:3}.t .n{grid-row:1/3;grid-column:4}
+@media(max-width:760px),(max-height:500px){.t{grid-template-columns:auto minmax(0,1fr) 44px 52px;padding:9px 8px 9px 0;gap:2px 8px}.f{width:40px}.mt{width:60px;margin-right:10px;font-size:13px;line-height:1.15}.t div{grid-column:1/3}.t .g{grid-row:2;grid-column:1}.t .c{grid-row:2;grid-column:2}.t .k{grid-row:1/3;grid-column:3}.t .n{grid-row:1/3;grid-column:4}
  aside{position:fixed;inset:0;width:auto;z-index:5;border:0}}
 .add{flex:none;align-self:center;width:44px;height:44px;margin-right:16px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--brass);font-size:24px;line-height:1;padding:0}.add:hover{border-color:var(--brass)}.add[aria-pressed=true]{background:var(--brass);color:var(--on);border-color:var(--brass);font-size:19px;font-weight:700}.mt{margin-right:8px!important}
 #sp ol{list-style:none;margin:10px 0 0;padding:0}#sp li{border-top:1px solid var(--line)}.sr{display:grid;grid-template-columns:34px minmax(0,1fr) auto 40px;align-items:center;gap:4px}
@@ -127,33 +127,47 @@ aside h3{font-size:16px;margin:20px 0 4px}
 .jp{display:flex;gap:6px;flex-wrap:wrap;padding:6px 0 0 34px;font-size:14px;color:var(--dim)}.jp b{color:var(--rose);font-weight:650}#sp li.dr{background:#35260f;outline:1px solid var(--brass)}
 #sp .sn1{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}#sp .fx .sr{grid-template-columns:minmax(0,1fr) auto 44px;border-top:1px solid var(--line);gap:8px}#sp .fx .add{margin:0}
 #list{container-type:inline-size}@container(max-width:940px){.t{grid-template-columns:minmax(0,1fr) 104px 84px 46px 46px;gap:10px;padding-right:12px}}
-@media(max-width:760px){.t{grid-template-columns:auto minmax(0,1fr) 46px!important}.t .n{grid-row:1!important;grid-column:3!important}.t .n small{display:none}.t .k{grid-row:2!important;grid-column:3!important;font-size:13px}.t .k small{display:none}.mt{width:56px!important;margin-right:6px!important}.add{margin-right:8px}}
-#qb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}@media(max-width:760px){#qb{grid-column:1/-1}}
+@media(max-width:760px),(max-height:500px){.t{grid-template-columns:auto minmax(0,1fr) 54px!important}.t .n{grid-row:1!important;grid-column:3!important}.t .n small{display:none}.t .k{grid-row:2!important;grid-column:3!important;font-size:13px}.t .k small{display:none}.mt{width:56px!important;margin-right:6px!important}.add{margin-right:8px}}
+#qb{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}@media(max-width:760px),(max-height:500px){#qb{grid-column:1/-1}}
 #ask{padding:12px 20px 14px;border-bottom:1px solid var(--line);background:var(--up)}#ask p{margin:0;max-width:78ch}#ask p+p{margin-top:4px;color:var(--dim);font-size:15px}#ask .ex{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#ask .ex button{background:none;border:1px solid var(--line);border-radius:99px;min-height:38px;padding:4px 13px;font-size:15px;text-align:left}#ask .ex button:hover{border-color:var(--brass)}
 .t .why{color:var(--brass);font-style:normal;font-weight:600}
-.ck2{flex:none;width:52px;border:0;background:none;padding:0;display:grid;place-items:center}.ck2::before{content:"";width:22px;height:22px;border:2px solid #8d7450;border-radius:5px;display:grid;place-items:center;font-weight:800;line-height:1}.ck2[aria-checked=true]::before{content:"✓";background:var(--brass);border-color:var(--brass);color:var(--on)}.r.sx{background:#35260f}@media(max-width:760px){.ck2{width:40px}}
+.ck2{flex:none;width:52px;border:0;background:none;padding:0;display:grid;place-items:center}.ck2::before{content:"";width:22px;height:22px;border:2px solid #8d7450;border-radius:5px;display:grid;place-items:center;font-weight:800;line-height:1}.ck2[aria-checked=true]::before{content:"✓";background:var(--brass);border-color:var(--brass);color:var(--on)}.r.sx{background:#35260f}@media(max-width:760px),(max-height:500px){.ck2{width:40px}}
 #bulk{flex:none;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 20px;border-top:2px solid var(--brass);background:var(--up)}#bulk b{font-size:18px;min-width:104px;font-variant-numeric:tabular-nums}#bulk .ch{display:flex;gap:8px;align-items:center;flex:1 1 460px}#bulk label{color:var(--dim);font-size:14px}#bulk select{width:auto;flex:0 1 220px}#bulk input{flex:1 1 150px}
-@media(max-width:760px){#bulk{padding:8px 14px;gap:6px}#bulk b{font-size:15px;min-width:0;flex:1}#bulk .ch{flex:1 1 100%;order:2;gap:6px}#bulk label{display:none}#bulk select{flex:1 1 120px}#bulk input{flex:1 1 100px}#bulk .b{padding:0 10px;font-size:14px}
+@media(max-width:760px),(max-height:500px){#bulk{padding:8px 14px;gap:6px}#bulk b{font-size:15px;min-width:0;flex:1}#bulk .ch{flex:1 1 100%;order:2;gap:6px}#bulk label{display:none}#bulk select{flex:1 1 120px}#bulk input{flex:1 1 100px}#bulk .b{padding:0 10px;font-size:14px}
 .bar #qb #q{grid-column:auto}.top{gap:6px}h1{font-size:21px!important;flex:1 1 100%!important}.top .b{flex:1 1 auto;padding:0 7px;font-size:14px;min-height:40px}#msg{margin-top:4px}
 .row2{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -14px;padding:0 14px 4px}.row2::-webkit-scrollbar{display:none}.row2 .b{flex:none;min-height:40px}.row2 #count{order:-1;margin:0 4px 0 0;flex:none;font-size:13px}
 #tempo{height:24px!important}#sc5{height:28px}#ax{padding-bottom:4px}#ax output{font-size:15px}.selm .top{display:none}#ask{padding:10px 14px 12px}}
+#tabs,.mo,#fhd,#fdn{display:none}#shd{display:flex;justify-content:space-between;align-items:center}#shd h2{margin:0}summary{cursor:pointer;font-size:17px;font-weight:700;padding:12px 0;min-height:44px}.qr{display:flex;gap:16px;align-items:center}.qr img{border-radius:8px;flex:none}button,.b{touch-action:manipulation}#hs{padding:12px 14px;border-bottom:1px solid var(--brass);background:var(--up);font-size:15px}#hs .act{margin:10px 0 0}
+@media(max-width:760px),(max-height:500px){
+:root{--tb:calc(56px + env(safe-area-inset-bottom))}html,body{overscroll-behavior:none}body{height:100dvh;padding-top:env(safe-area-inset-top);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+.mo{display:block}.dk,.top{display:none!important}header{padding:8px 14px 0}.bar{display:block;margin:0 0 8px}.row2{padding-bottom:2px}
+#msg{position:fixed;z-index:8;left:14px;right:14px;bottom:calc(var(--tb) + 10px);margin:0;padding:11px 14px;border-radius:10px;background:#f6ecdb;color:#1b1207;font-size:15px;line-height:1.35;min-height:0;opacity:0;transform:translateY(8px);transition:opacity .18s,transform .18s;pointer-events:none}#msg.up{opacity:1;transform:none}#msg.bad{color:#7d1f12}.selm #msg{bottom:auto;top:calc(env(safe-area-inset-top) + 8px)}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);flex:none;height:var(--tb);padding-bottom:env(safe-area-inset-bottom);background:#100b06;border-top:1px solid var(--line);position:relative;z-index:6}#tabs button{border:0;background:none;color:var(--dim);font-size:12.500px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;white-space:nowrap}#tabs svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.800;stroke-linecap:round;stroke-linejoin:round}#tabs [data-t=more] svg{stroke-width:3.500}#tabs button[aria-current=true]{color:var(--brass)}.selm #tabs{display:none}.selm #bulk{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+aside{inset:env(safe-area-inset-top) 0 var(--tb) 0!important;padding:0 16px 24px!important;overscroll-behavior:contain}aside>.act:first-child{position:sticky;top:0;z-index:2;background:var(--up);margin:0 -16px 12px!important;padding:8px 16px;border-bottom:1px solid var(--line);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}aside>.act:first-child .b{flex:none;padding:0 12px;font-size:15px;white-space:nowrap}#x{order:-2}#as{order:-1}#su{order:-1}
+#fpan{position:fixed;inset:env(safe-area-inset-top) 0 0 0;z-index:7;max-height:none;background:var(--up);border:0;padding:0 16px}#fhd{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--up);padding:10px 0;z-index:1;font-size:21px}#fdn{display:block;position:sticky;bottom:0;background:var(--up);padding:10px 0 calc(12px + env(safe-area-inset-bottom))}#fgo{width:100%;min-height:50px;font-size:17px}
+.fil{grid-template-columns:1fr 1fr!important;gap:12px!important}.fil label{font-size:14px!important}.t{padding-top:7px!important;padding-bottom:7px!important}.t .g,.t .c{font-size:13px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.t b{font-size:16.500px;line-height:1.25}.t small{line-height:1.25}.t .g,.t .c,.t .k{line-height:1.2!important}.t{row-gap:3px!important;align-content:center}.t .n{line-height:1.1}.t .n.e{font-size:20px}.mt{min-height:44px}
+#shd{position:sticky;top:calc(-14px - env(safe-area-inset-top));margin:calc(-14px - env(safe-area-inset-top)) -16px 8px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--up);border-bottom:1px solid var(--line);z-index:1}dialog{width:100%!important;max-width:none!important;max-height:none!important;height:100dvh;margin:0!important;border:0!important;border-radius:0!important;padding:calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))!important}}
+@media(max-height:500px) and (min-width:600px){:root{--tb:46px}body{display:grid;grid-template:minmax(0,1fr) auto/44% 1fr;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}header{overflow-y:auto}main{border-top:0;border-left:1px solid var(--line)}#tabs,#bulk{grid-column:1/-1}#tabs button{flex-direction:row;gap:8px;font-size:14px}aside{left:44%!important}}
 dialog{background:var(--up);color:var(--ink);border:1px solid var(--line);border-radius:12px;max-width:600px;width:calc(100% - 24px);max-height:86vh;overflow:auto;padding:20px}
 dialog::backdrop{background:#000a}dialog h2{margin:0 0 6px;font-size:24px}dialog h3{margin:20px 0 6px;font-size:17px}
 dialog p{font-size:15px;color:var(--dim);margin:0 0 10px}
 .pl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0;font-size:15px}
 .pl span{color:var(--dim);font-size:14px}
 </style>
-<main><div id="list"><div id="ask" role="status" hidden></div><div id="rows"></div><button class="b" id="more" hidden>Show more</button><div id="empty" hidden></div></div><aside id="pan" hidden aria-label="Song details"></aside><aside id="sp" hidden aria-label="Set list"></aside></main>
+<main><div id="list"><div id="hs" class="hs" hidden></div><div id="ask" role="status" hidden></div><div id="rows"></div><button class="b" id="more" hidden>Show more</button><div id="empty" hidden></div></div><aside id="pan" hidden aria-label="Song details"></aside><aside id="sp" hidden aria-label="Set list"></aside></main>
+<nav id="tabs" aria-label="Main"><button data-t="songs"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg>Songs</button><button data-t="set"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span id="tsl">Set list</span></button><button data-t="now"><svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18zM10 8.500v7l6-3.500z"/></svg>Playing</button><button data-t="more"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>More</button></nav>
 <div id="bulk" role="region" aria-label="Change selected songs" hidden><b id="bn" role="status">0 selected</b><button class="b" id="ba"></button><button class="b" id="bc">Clear</button>
  <span class="ch"><label for="bw">Change</label><select id="bw"><option value="genre">Genre</option><option value="country">Artist’s country</option><option value="song">Song’s country</option><option value="ok">Confirm what’s suggested</option><option value="own">I own these</option><option value="hot">Popular</option><option value="set">Add to set list</option><option value="hide">Hide</option></select><input id="bv" list="dg" aria-label="New value" placeholder="Pick or type a genre"><button class="b go" id="bg">Apply</button></span>
  <button class="b" id="bu" hidden>Undo</button><button class="b" id="bx2">Done</button></div>
-<dialog id="set"><h2>Sources</h2>
- <div class="act"><button class="b go" id="spc">Connect Spotify</button><button class="b" id="out">Sign out</button></div><h3>Spotify playlists</h3><div id="pls"></div>
+<dialog id="set"><div id="shd"><h2>Sources</h2><button class="b mo" id="sx1">Done</button></div>
+ <div class="mo"><p id="syn"></p><div class="act"><button class="b go" id="sy2">Get latest songs</button></div></div>
+ <div class="dk"><h3>Use it on your phone</h3><div class="qr"><img src="phone.svg" alt="QR code that opens this site" width="150" height="150"><p>Point your phone’s camera at this code, then follow the steps on your phone.</p></div></div>
+ <div class="act"><button class="b go" id="spc">Connect Spotify</button><button class="b" id="out">Sign out</button></div><details id="pld"><summary>Spotify playlists</summary><div id="pls"></div></details>
  <label for="plu" style="margin-top:12px;display:block">Add a playlist link from Spotify</label>
  <input id="plu" placeholder="https://open.spotify.com/playlist/…"><div class="act"><button class="b" data-add="salsa">Add as salsa</button><button class="b" data-add="bachata">Add as bachata</button></div>
- <h3>Serato</h3><p id="ser"></p>
+ <p class="mo" id="spn">You don’t need Spotify connected here. Your songs come from your computer’s last sync. Connect it only if you want “Playing” or to sync from this phone.</p><h3 class="dk">Serato</h3><div class="dk"><p id="ser"></p>
  <p>To refresh: choose your <b>Music › _Serato_</b> folder. The app reads BPM, notes and play counts and changes nothing in Serato.</p>
- <input type="file" id="sf" webkitdirectory multiple aria-label="Choose Serato folder">
+ <input type="file" id="sf" webkitdirectory multiple aria-label="Choose Serato folder"></div><p class="mo">To read new Serato details, open this site on the computer that has Serato.</p>
  <h3>Backup</h3><p id="bkm">Download everything you have tagged, or load a backup file.</p><div class="act"><button class="b" id="ex">Download backup</button></div><input type="file" id="bk" accept=".json" aria-label="Load a backup file">
  <div class="act"><button class="b go" id="sx">Done</button></div></dialog>
 <datalist id="da"></datalist><datalist id="dg"></datalist><datalist id="dc"></datalist>
@@ -182,7 +196,8 @@ const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{re
 
 let lib=store.get('lib',{t:[],at:0,hid:0}),PL=[],SKIP=[],plOk=false,SE={},seAt='',TG={},AC={},tgOk=false,acOk=false,db=null,mcp=null,sel=null,limit=120,last=null,busy=false,shown=[],artSrc=null,EX={},FD={rows:{},artists:{}};
 let F=Object.assign({f:'all',q:'',g:'',c:'',p:'',so:'name',k:'',i:[],ia:false,sg:false,m:'',a:'',h:false,r:false,b:false,s:false,lo:0,hi:0},store.get('fil',{}));
-const say=(m,bad)=>{$('msg').textContent=m;$('msg').className=bad?'bad':''};
+let sayT;const say=(m,bad)=>{const e=$('msg');e.textContent=m;e.className=(bad?'bad ':'')+(m?'up':'');clearTimeout(sayT);sayT=setTimeout(()=>e.classList.remove('up'),bad?7000:3500)};
+const PH=matchMedia('(max-width:760px),(max-height:500px)');
 
 const RX=[[/not salsa/,'Not salsa'],[/cha ?cha/,'Cha cha chá'],[/latin jazz/,'Latin jazz'],[/pachanga/,'Pachanga'],[/salsa dura/,'Salsa dura'],[/roma\w*tic/,'Salsa romántica'],[/\btimba\b/,'Timba'],[/\bgua?n?gu\w*nco/,'Guaguancó'],[/\bmambo\b/,'Mambo'],[/\bson\b/,'Son']];
 const plOf=t=>PL.filter(p=>t.p.includes(p.uri));
@@ -236,7 +251,7 @@ const askFn=window.makeAsk({CAM,fits,tracks:()=>lib.t,bpm:t=>bpm(t).v,est:t=>bpm
 let lastSel=null;const EXA=['Smooth romántica around 180','Popular bachata from the DR','Salsa dura with trombone','Something faster after this one','Timba I haven’t played yet','Surprise me with 5 songs'];
 const blank=()=>({f:'all',q:'',g:'',c:'',p:'',k:'',a:'',i:[],ia:false,sg:F.sg,m:'',so:F.so,h:false,r:false,b:false,s:false,lo:0,hi:0});
 function askHelp(top){$('ask').hidden=false;$('ask').innerHTML='<p>'+esc(top)+'</p><div class="ex">'+EXA.map(x=>`<button data-ex="${esc(x)}">${esc(x)}</button>`).join('')+'</div>';$('list').scrollTop=0}
-function runAsk(text){text=text.trim();clearTimeout(qt);if(!text){AK=null;F.q='';draw();askHelp('Ask in your own words. Mix a style, tempo, country, sound, key or a word from your notes.');return}
+function runAsk(text){if(PH.matches)$('q').blur();text=text.trim();clearTimeout(qt);if(!text){AK=null;F.q='';draw();askHelp('Ask in your own words. Mix a style, tempo, country, sound, key or a word from your notes.');return}
  AK=null;const R=askFn(text);$('q').value=text;
  if(R.need){F.q='';draw();$('q').value=text;askHelp(R.need==='bpm'?R.ref.n+' has no BPM yet, so I can’t compare songs to it. Open it and tap the tempo first.':'Which song? Click one in the list first, then ask again. Or name it, like “something faster than” and the title.');return}
  F=blank();$('fa').value='';if(R.plain){F.q=text;$('ask').hidden=true;limit=120;draw();return}
@@ -338,7 +353,7 @@ function jump(a,b){const o=[];if(!a||!b)return o;if(fam(a)!==fam(b))return['Swit
 const next=()=>{const c=cur(),l=c&&by(c.ids[c.ids.length-1]),v=l&&bpm(l).v;if(!v)return[];const ky=key(l),pl=t=>SE[t.id]?.p||0;return lib.t.filter(t=>!c.ids.includes(t.id)&&!TG[t.id]?.hide&&fam(t)===fam(l)&&t.a[0]?.id!==l.a[0]?.id&&bpm(t).v&&Math.abs(bpm(t).v-v)<=5).sort((x,y)=>fits(ky,key(y))-fits(ky,key(x))||hot(y)-hot(x)||pl(y)-pl(x)||Math.abs(bpm(x).v-v)-Math.abs(bpm(y).v-v)).slice(0,5)};
 const hm=ms=>{const m=Math.round(ms/60000);return m<60?m+' min':Math.floor(m/60)+' h '+m%60+' min'};
 const info=t=>`<button class="so" data-op="${esc(t.id)}"><b>${esc(t.n)}</b><small>${esc(t.a.map(a=>a.n).join(', '))}</small></button><span class="sv">${bpm(t).v||'–'}<small>${esc(key(t))||'&nbsp;'}</small></span>`;
-function setP(){const p=$('sp'),c=cur(),n=c?c.ids.length:0;$('slb').textContent='Set list'+(n?' ('+n+')':'');$('slb').setAttribute('aria-pressed',SO);p.hidden=!SO||!!by(sel);if(p.hidden||dg)return;
+function setP(){const p=$('sp'),c=cur(),n=c?c.ids.length:0;setTimeout(()=>tabs(),0);$('slb').textContent='Set list'+(n?' ('+n+')':'');$('slb').setAttribute('aria-pressed',SO);p.hidden=!SO||!!by(sel);if(p.hidden||dg)return;
  const f=document.activeElement,fk=p.contains(f)?f.id||f.dataset.k:'',top=p.scrollTop,L=live();
  const ts=c?c.ids.map(by):[],js=ts.map((t,i)=>i?jump(ts[i-1],t):[]),nb=ts.filter(t=>t&&!bpm(t).v).length,bj=js.filter(j=>/BPM/.test(j[0])).length,ow=ts.filter(t=>t&&!TG[t.id]?.owned).length,nx=next();
  p.innerHTML=`<div class="act" style="margin-top:0"><button class="b" id="sc">Close</button><button class="b" id="sw">New set</button>${n?'<button class="b" id="sy">Copy as text</button>':''}${c?'<button class="b" id="sd">Delete set</button>':''}${lastRm?.k===cs||lastRm?.set?'<button class="b go" id="su">Undo</button>':''}</div>
@@ -371,7 +386,7 @@ const chain={};
 function save(col,id,patch,noUndo){const S=col==='tags'?TG:AC;if(!db||!(col==='tags'?tgOk:acOk)){say('Your saved tags have not loaded yet, so this change was not kept.',1);return}
  const prev=S[id]||{},next={...prev,...patch};for(const k in next)if(next[k]===''||next[k]==null)delete next[k];
  if(!noUndo)last={col,id,prev};S[id]=next;const k=col+'/'+id;
- chain[k]=(chain[k]||Promise.resolve()).then(()=>db.doc(k).set(next)).then(()=>say('Saved.'),e=>{S[id]=prev;soon();say('Could not save: '+(e.message||e.code),1)});soon()}
+ chain[k]=(chain[k]||Promise.resolve()).then(()=>db.doc(k).set(next)).then(()=>say(db.waiting?.()?'Saved on this device. It will sync when you’re back online.':'Saved.'),e=>{S[id]=prev;soon();say('Could not save: '+(e.message||e.code),1)});soon()}
 const canon=(v,l)=>{v=v.trim();return l.find(x=>norm(x)===norm(v))||v};
 let nT,nP=null;const flush=()=>{clearTimeout(nT);if(!nP)return;const p=nP;nP=null;if((TG[p.id]?.note||'')!==p.v.trim())save('tags',p.id,{note:p.v.trim()})};
 $('pan').addEventListener('input',e=>{if(e.target.id!=='en'||!sel)return;nP={id:sel,v:e.target.value};clearTimeout(nT);nT=setTimeout(flush,900)});
@@ -417,7 +432,7 @@ $('bg').onclick=async()=>{const w=$('bw').value,S=[...SX].map(by).filter(Boolean
   if(w==='ok'){const x=genre(t),y=artC(t);if(!x.ok&&x.v){T(t,{genre:x.v});g++}if(!y.ok&&y.v)A(t,y.v)}}
  const L=[...P.values()],na=L.filter(x=>x[0]==='artists').length;if(!L.length)return say('Nothing to confirm. These songs have no suggestions left.');
  msg=w==='genre'?S.length+' songs set to '+v+'.':w==='song'?S.length+' songs marked as written in '+v+'.':w==='country'?na+' artist'+(na>1?'s':'')+' set to '+v+'. This covers all their songs.':w==='own'?S.length+' songs marked as owned.':w==='hot'?S.length+' songs marked popular.':w==='hide'?S.length+' songs hidden.':'Confirmed '+g+' genre'+(g===1?'':'s')+' and '+na+' artist countr'+(na===1?'y':'ies')+'.';
- $('bg').disabled=true;say('Saving…');if(await writeAll(L)){say(msg.replace(/^1 songs/,'1 song')+' Press Undo to change it back.');if(w==='hide'){SX.clear();paint()}}};
+ $('bg').disabled=true;say('Saving…');if(await writeAll(L)){say(msg.replace(/^1 songs/,'1 song')+(db.waiting?.()?' It will sync when you’re back online.':' Press Undo to change it back.'));if(w==='hide'){SX.clear();paint()}}};
 $('bu').onclick=async()=>{const o=ux;if(!o)return;if(await writeAll(o,1))say('Undone.')};
 $('ba').onclick=()=>{shown.forEach(t=>SX.add(t.id));paint()};$('bc').onclick=()=>{SX.clear();paint()};$('bx2').onclick=()=>{selMode(false);$('fx').focus()};$('bw').onchange=()=>{$('bv').value='';mbar();if(!$('bv').hidden)$('bv').focus()};$('bv').onkeydown=e=>{if(e.key==='Enter')$('bg').click()};
 $('qa').onclick=()=>runAsk($('q').value);$('q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();runAsk(e.target.value)}};$('ask').onclick=e=>{const x=e.target.dataset.ex;if(x){$('q').value=x;runAsk(x)}};
@@ -426,7 +441,7 @@ $('more').onclick=()=>{limit+=200;draw()};
 $('tempo').onclick=e=>{const b=e.target.closest('button');if(!b)return;const lo=+b.dataset.lo,hi=+b.dataset.hi;if(F.lo===lo&&F.hi===hi)F.lo=F.hi=0;else{F.lo=lo;F.hi=hi}limit=120;draw()};
 for(const id of['lo','hi'])$(id).oninput=()=>{let a=+$('lo').value,b=+$('hi').value;if(b-a<10){if(id==='lo')a=b-10;else b=a+10;if(a<70){a=70;b=80}if(b>230){b=230;a=220}}
  if(a===70&&b===230)F.lo=F.hi=0;else{F.lo=a===70?1:a;F.hi=b===230?999:b}limit=120;slide();soon()};
-const openF=o=>{$('fpan').hidden=!o;$('ft').setAttribute('aria-expanded',o);store.set('fopen',o)};openF(store.get('fopen',false));
+const openF=o=>{$('fpan').hidden=!o;$('ft').setAttribute('aria-expanded',o);if(!PH.matches)store.set('fopen',o)};openF(PH.matches?false:store.get('fopen',false));
 $('snd').onclick=e=>{const u=e.target.closest('button')?.dataset.u;if(!u)return;F.i=F.i.includes(u)?F.i.filter(x=>x!==u):[...F.i,u];limit=120;draw();$('snd').querySelector(`[data-u="${u}"]`)?.focus()};
 $('sgb').onclick=()=>{F.sg=!F.sg;limit=120;draw()};
 $('sna').onclick=()=>{F.ia=!F.ia;limit=120;draw()};
@@ -442,7 +457,9 @@ addEventListener('keyup',e=>{if(e.key===' '&&(e.target.id==='tap'||e.target.clos
 
 const why=e=>({needs_reauth:'Your Spotify sign-in expired. Press Reconnect Spotify under Sources.',server_not_connected:'Spotify is not connected yet. Open Sources and press Connect Spotify.',consent_required:'Allow this page to use Spotify, then sync again.',approval_required:'Allow this page to use Spotify, then sync again.',rate_limited:'Spotify asked us to slow down. Try again in a minute.'}[e?.code]||'Spotify did not answer: '+(e?.message||e?.code||e));
 async function spot(tool,input){if(!mcp)throw{code:'server_not_connected'};for(let i=0;;i++){try{const r=await mcp.callTool('Spotify',tool,input,{cache:false});let d=r.payload??r.structuredContent;if(d==null||typeof d==='string'){const x=typeof d==='string'?d:r.content?.find(c=>c.type==='text')?.text;d=JSON.parse(x||'{}')}return d}catch(e){if(i<3&&(e?.retryable||e?.code==='rate_limited')){await new Promise(z=>setTimeout(z,e.retryAfterMs||1500*(i+1)));continue}throw e}}}
-async function sync(){if(busy)return;if(!plOk||!PL.length){say(plOk?'Add a playlist under Sources first.':'Your playlist list has not loaded yet. Try again in a moment.',1);return}
+// The computer saves the song list privately after each sync, so a phone can use it without connecting Spotify.
+let shAt=0;async function fromShelf(show){if(busy||!db?.shelf)return;if(!shAt){if(show)say('No saved song list yet. Press Sync Spotify on your computer first.',1);return}if(shAt<=lib.at){if(show)say('You already have the latest songs.');return}busy=true;draw();if(!lib.t.length||show)say('Getting your songs…');try{const l=await db.shelf.load();if(l){lib=l;store.set('lib',lib)}}catch(e){if(show||!lib.t.length)say(navigator.onLine?'Could not get your songs: '+e.message:'You’re offline. Connect once to get your songs.',1)}busy=false;draw();panel();if(lib.at===shAt)fresh()}
+async function sync(){if(busy)return;if(db&&!db.hasSpotify()&&shAt)return fromShelf(1);if(!plOk||!PL.length){say(plOk?'Add a playlist under Sources first.':'Your playlist list has not loaded yet. Try again in a moment.',1);return}
  busy=true;$('sync').disabled=true;draw();
  try{say('Looking for new “Salsa - …” playlists');const d=await spot('my_playlists',{}),nw=d.playlists.filter(p=>SND.test(p.name)&&!PL.some(x=>x.uri===p.uri)&&!SKIP.includes(p.uri));
   if(nw.length)await savePL([...PL,...nw.map(p=>({uri:p.uri,name:p.name.trim(),fam:'salsa',genre:''}))])}catch(e){console.info('Could not look for new playlists: '+(e?.message||e?.code))}
@@ -455,15 +472,31 @@ async function sync(){if(busy)return;if(!plOk||!PL.length){say(plOk?'Add a playl
  // Songs added later to a mixed playlist join only when their main artist is already in the library.
  {const af={};for(const t of map.values()){const a=t.a[0]?.id;if(a)af[a]=af[a]==='s'||fam(t)==='salsa'?'s':'b'}fresh1.forEach(([e,u])=>{const f=af[String(e.creators?.[0]?.uri).split(':').pop()];if(f){add(e,u);const t=map.get((/(\w+)$/.exec(e.uri))[1]);if(f==='b')t.fm='b'}})}
 busy=false;$('sync').disabled=false;
- if(fail.length<PL.length){lib={t:[...map.values()],at:Date.now(),hid};store.set('lib',lib)}
+ if(fail.length<PL.length){lib={t:[...map.values()],at:Date.now(),hid};store.set('lib',lib);if(!fail.length)db.shelf?.save(lib).then(()=>shAt=lib.at).catch(e=>console.info('Song list not shared yet: '+e.message))}
  draw();panel();if(fail.length)say((fail.length===PL.length?'':'Synced, except '+fail.map(p=>p.name).join(', ')+'. ')+why(err),1);else fresh()}
-function fresh(){if(!lib.at)return;const d=new Date(lib.at);say('Synced with Spotify '+d.toLocaleDateString([],{month:'short',day:'numeric'})+' at '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.'+(lib.hid?' Spotify held back '+lib.hid+' playlist entries for licensing.':''))}
-$('sync').onclick=sync;
+function fresh(quiet){if(!lib.at||(quiet&&PH.matches))return;const d=new Date(lib.at);say('Synced with Spotify '+d.toLocaleDateString([],{month:'short',day:'numeric'})+' at '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.'+(lib.hid?' Spotify held back '+lib.hid+' playlist entries for licensing.':''))}
+$('sync').onclick=sync;$('sy2').onclick=()=>{$('set').close();sync()};
+// Phone layout: tabs, sheets, and a back gesture that closes the sheet on top instead of leaving.
+const place=()=>{const p=PH.matches;if(p){$('tog').prepend($('ft'));const l=$('so').closest('label')||document.createElement('label');if(!l.firstChild){l.textContent='Sort by';l.id='sol2'}l.append($('so'));document.querySelector('.fil').prepend(l)}else{document.querySelector('.bar').append($('so'),$('ft'));$('sol2')?.remove()}};
+const layers=()=>[[$('set').open,()=>$('set').close()],[!$('fpan').hidden,()=>openF(false)],[!!by(sel),()=>{flush();sel=null;panel();draw()}],[SM,()=>selMode(false)],[SO,()=>{SO=false;store.set('so',SO);setP()}]];
+let held=false,skip=false;const tabs=()=>{if(!PH.matches)return;const o=layers(),t=o[0][0]?'more':!SO&&!o[2][0]?'songs':SO?'set':'songs';document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t));$('tsl').textContent=$('slb').textContent;$('fgo').textContent='Show '+shown.length+' songs';
+ const any=o.some(l=>l[0]);if(any&&!held){held=true;history.pushState({s:1},'')}else if(!any&&held){held=false;skip=true;history.back()}};
+addEventListener('popstate',()=>{if(skip){skip=false;return}held=false;const l=layers().find(l=>l[0]);if(l&&PH.matches){l[1]();setTimeout(tabs,0)}});
+for(const e of['click','change','keyup'])document.addEventListener(e,()=>setTimeout(tabs,30));
+$('tabs').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(!t)return;if(t==='more')return $('setb').click();if($('set').open)$('set').close();if(t==='songs'){if(!sel&&!SO)$('list').scrollTo({top:0,behavior:'smooth'});flush();sel=null;SO=false;store.set('so',SO);panel();draw()}if(t==='set'){flush();sel=null;SO=true;store.set('so',SO);panel()}if(t==='now')$('now').click()};
+$('fgo').onclick=()=>openF(false);$('fcl').onclick=()=>$('clr').click();PH.addEventListener('change',()=>{openF(false);place()});place();
+const synced=()=>{const w=db?.waiting?.()||0;$('syn').textContent=(lib.at?lib.t.length+' songs, last synced '+new Date(lib.at).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'.':'No songs on this device yet.')+(w?' '+w+' change'+(w>1?'s':'')+' waiting to send.':' All your changes are saved.');$('sy2').textContent=db?.hasSpotify()?'Sync Spotify':'Get latest songs';$('spn').hidden=!!db?.hasSpotify()};$('setb').addEventListener('click',synced);addEventListener('outbox',synced);
+// Home screen steps, shown on a phone until it is installed or dismissed. On iPhone they come before signing in.
+{const ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),inst=navigator.standalone||matchMedia('(display-mode:standalone)').matches,touch=matchMedia('(pointer:coarse)').matches;let ask;
+ const steps=ios?'<b>Put this on your home screen first</b><ol><li>Tap the Share button (a square with an arrow).</li><li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li><li>Open <b>Latin DJ</b> from your home screen and sign in there.</li></ol>':'<b>Put this on your home screen</b><br>It opens like an app and works without a signal.';
+ const show=()=>{if(inst||!touch||store.get('hsx',false))return;$('hs').innerHTML=steps+'<div class="act">'+(ask?'<button class="b go" id="hsi">Add it</button>':ios?'':'<span>In your browser’s menu, tap <b>Add to Home screen</b>.</span>')+'<button class="b" id="hsn">Not now</button></div>';$('hs').hidden=false};
+ if(ios&&!inst&&touch){$('lhs').className='hs';$('lhs').innerHTML=steps;$('lhs').hidden=false}show();addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;show()});addEventListener('appinstalled',()=>$('hs').hidden=true);
+ $('hs').onclick=e=>{if(e.target.id==='hsn'){store.set('hsx',true);$('hs').hidden=true}if(e.target.id==='hsi')ask.prompt()}}
 $('now').onclick=async()=>{const b=$('now');b.disabled=true;try{const d=await spot('get_currently_playing',{}),m=/spotify:track:(\w{22})/.exec(JSON.stringify(d));if(!m)say('Nothing is playing in Spotify right now. Songs loaded on a Serato deck may not show up here.');else if(by(m[1])){endAsk();F={f:'all',q:'',g:'',c:'',p:'',k:'',a:'',i:[],ia:false,sg:F.sg,m:'',so:F.so,h:false,r:false,b:false,s:false,lo:0,hi:0};$('q').value='';draw();const i=shown.findIndex(t=>t.id===m[1]);if(i>=limit){limit=i+50;draw()}pick(m[1],1);say('Playing on Spotify: '+by(m[1]).n)}else say('The song playing on Spotify is not in your synced playlists.')}catch(e){say(why(e),1)}b.disabled=false};
 
 function sources(){$('pls').innerHTML=PL.map((p,i)=>`<div class="pl"><div>${esc(p.name)}</div><span>${esc(p.pick?'salsa and bachata only':p.genre||p.fam)}</span><button class="b" data-rm="${i}" aria-label="Remove ${esc(p.name)}">Remove</button></div>`).join('')||'<p>No playlists yet.</p>';
  const n=Object.keys(SE).length;$('ser').textContent=n?n+' songs with Serato details, read '+(seAt||'earlier')+'.':'No Serato details yet.'}
-$('setb').onclick=()=>{sources();$('set').showModal()};$('sx').onclick=()=>$('set').close();
+$('setb').onclick=()=>{sources();$('pld').open=!PH.matches;$('set').showModal();$('set').scrollTop=0};$('sx1').onclick=()=>$('set').close();$('sx').onclick=()=>$('set').close();
 const savePL=async l=>{if(!db||!plOk)return say('Your playlist list has not loaded yet.',1);const old=PL;const os=SKIP;SKIP=[...new Set([...SKIP,...old.map(p=>p.uri)])].filter(u=>!l.some(p=>p.uri===u));PL=l;sources();soon();try{await db.doc('config/playlists').set({list:l,skip:SKIP})}catch(e){PL=old;SKIP=os;sources();soon();say('Could not save: '+e.message,1)}};
 $('set').onclick=async e=>{const r=e.target.dataset.rm,f=e.target.dataset.add;if(r!=null)savePL(PL.filter((_,i)=>i!=r));
  if(f){const m=/playlist[/:](\w{22})/.exec($('plu').value);if(!m)return void($('plu').setCustomValidity('Paste a Spotify playlist link'),$('plu').reportValidity(),$('plu').setCustomValidity(''));const uri='spotify:playlist:'+m[1];if(PL.some(p=>p.uri===uri))return;try{const d=await spot('get_entity',{uris:[uri],language:'en-US'});await savePL([...PL,{uri,name:d.entities?.[0]?.name||'Playlist',fam:f,genre:''}]);$('plu').value='';sync()}catch(x){say(why(x),1);$('set').close()}}};
@@ -484,7 +517,8 @@ const icon=()=>{const c=document.createElement('canvas');c.width=c.height=256;co
  if(!db){say('Sign in to load your playlists and saved tags.',1);return}
  const slow=setTimeout(()=>say('Your saved data is slow to load. Still trying…',1),10000);let tried=false;
  const dead=e=>{clearTimeout(slow);say('Saved data is unavailable: '+e.message,1)};
- db.doc('config/playlists').onSnapshot(s=>{if(s.exists){PL=s.data().list.map(x=>({...x}));SKIP=s.data().skip||[]}if(!s.metadata.fromCache){plOk=true;clearTimeout(slow);if(!tried){tried=true;if(!PL.length)say('Add your playlists under Sources to begin.');else if(Date.now()-lib.at>432e5)sync();else fresh()}}if(!busy)soon()},dead);
+ db.doc('config/shelf').onSnapshot(s=>{if(s.exists){shAt=s.data().at;if(shAt>lib.at&&!s.metadata.fromCache)fromShelf()}},dead);
+ db.doc('config/playlists').onSnapshot(s=>{if(s.exists){PL=s.data().list.map(x=>({...x}));SKIP=s.data().skip||[]}if(!s.metadata.fromCache){plOk=true;clearTimeout(slow);if(!tried){tried=true;if(!PL.length)say('Add your playlists under Sources to begin.');else if(Date.now()-Math.max(lib.at,shAt)>432e5&&navigator.onLine&&db.hasSpotify())sync();else if(lib.at)fresh(1);else if(!shAt)say(db.hasSpotify()?'Press Sync Spotify to load your songs.':'Open Sources and press Connect Spotify.')}}if(!busy)soon()},dead);
  db.doc('serato/data').onSnapshot(s=>{if(s.exists){SE=s.data().rows||{};seAt=s.data().imported}soon()},dead);
  db.collection('config').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.id.startsWith('set_'))o[d.id]=d.data()});SL={...o,...SD};if(!s.metadata.fromCache){if(!cur())cs=live()[0]||'';if(Object.keys(SD).length)sendSets()}setP();mark()},dead);
  db.doc('config/classics').onSnapshot(s=>{if(s.exists){CL=s.data().list||[];for(const k in clc)delete clc[k];soon()}},dead);
