@@ -1,0 +1,90 @@
+// Connects the page to Supabase (saved tags) and Spotify (playlists).
+(() => {
+const C = window.CONFIG, home = location.origin + location.pathname, SP = 'https://api.spotify.com/v1';
+const ls = { get: k => { try { return JSON.parse(localStorage.getItem(k)) } catch { return null } }, set: (k, v) => localStorage.setItem(k, JSON.stringify(v)), del: k => localStorage.removeItem(k) };
+const err = (code, message, x) => Object.assign(new Error(message || code), { code }, x);
+const el = id => document.getElementById(id);
+
+// ---- Spotify sign-in (authorization code with PKCE, no secret needed) ----
+const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const rnd = () => b64(crypto.getRandomValues(new Uint8Array(48)));
+async function connect() {
+  const v = rnd(), state = rnd(); ls.set('sp_login', { v, state });
+  const ch = b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)));
+  location.href = 'https://accounts.spotify.com/authorize?' + new URLSearchParams({ client_id: C.spotifyClientId, response_type: 'code', redirect_uri: home, state, code_challenge_method: 'S256', code_challenge: ch, scope: 'playlist-read-private playlist-read-collaborative user-read-currently-playing' });
+}
+async function token(body) {
+  const r = await fetch('https://accounts.spotify.com/api/token', { method: 'POST', body: new URLSearchParams({ client_id: C.spotifyClientId, ...body }) });
+  if (!r.ok) { if (r.status < 500) ls.del('sp'); throw err(r.status < 500 ? 'needs_reauth' : 'upstream_error', 'sign-in failed', { retryable: r.status >= 500 }) }
+  const d = await r.json(); ls.set('sp', { a: d.access_token, r: d.refresh_token || body.refresh_token, x: Date.now() + (d.expires_in - 60) * 1000 });
+}
+let renewing;
+async function access() {
+  const s = ls.get('sp'); if (!s) throw err('server_not_connected');
+  if (Date.now() < s.x) return s.a;
+  await (renewing ||= token({ grant_type: 'refresh_token', refresh_token: s.r }).finally(() => renewing = null));
+  return ls.get('sp').a;
+}
+async function get(path, again) {
+  const r = await fetch(SP + path, { headers: { Authorization: 'Bearer ' + await access() } });
+  if (r.status === 204) return {};
+  if (r.status === 401 && !again) { const s = ls.get('sp'); if (s) ls.set('sp', { ...s, x: 0 }); return get(path, true) }
+  if (r.status === 429) throw err('rate_limited', '', { retryable: true, retryAfterMs: Math.min(30, +r.headers.get('Retry-After') || 3) * 1000 });
+  if (!r.ok) throw err('upstream_error', r.status === 403 ? 'it does not allow this account or playlist' : r.status === 404 ? 'playlist not found' : 'error ' + r.status, { retryable: r.status >= 500 });
+  return r.json();
+}
+const track = t => ({ uri: t.uri, name: t.name, creators: (t.artists || []).map(a => ({ name: a.name, uri: a.uri || '' })), parent: { name: t.album?.name }, playback: { duration_ms: t.duration_ms } });
+const tools = {
+  async get_collection_items({ uri, cursor = 0 }) {
+    const d = await get(`/playlists/${uri.split(':').pop()}/items?limit=50&offset=${cursor}`);
+    const e = (d.items || []).map(i => i.item || i.track).filter(t => t?.uri);
+    return { status: 'READY', entities: e.map(track), pagination: { next_cursor: d.next ? cursor + 50 : null } };
+  },
+  async get_entity({ uris }) { const d = await get(`/playlists/${uris[0].split(':').pop()}?fields=name`); return { entities: [{ name: d.name }] } },
+  get_currently_playing: () => get('/me/player/currently-playing')
+};
+
+// ---- Supabase ----
+let sb, ready, signedIn = new Promise(r => ready = r);
+const cache = new Map(), subs = []; let loaded = false;
+const snap = p => ({ id: p.split('/')[1], exists: cache.has(p), data: () => cache.get(p), metadata: { fromCache: !loaded } });
+const fire = () => subs.forEach(f => f());
+async function pull() {
+  const all = new Map();
+  for (let i = 0; ; i += 1000) {
+    const { data, error } = await sb.from('docs').select('path,data').order('path').range(i, i + 999);
+    if (error) throw error; data.forEach(r => all.set(r.path, r.data)); if (data.length < 1000) break;
+  }
+  cache.clear(); all.forEach((v, k) => cache.set(k, v)); loaded = true; ls.set('docs', [...cache]); fire();
+}
+const put = async rows => { const { error } = await sb.from('docs').upsert(rows.map(([path, data]) => ({ path, data, updated_at: new Date().toISOString() })), { onConflict: 'user_id,path' }); if (error) throw error; rows.forEach(([k, v]) => cache.set(k, v)); ls.set('docs', [...cache]); fire() };
+const sub = f => { subs.push(f); setTimeout(f, 0) };
+const db = {
+  doc: p => ({ onSnapshot: f => sub(() => f(snap(p))), set: d => put([[p, JSON.parse(JSON.stringify(d))]]) }),
+  collection: c => ({ onSnapshot: f => sub(() => f({ docs: [...cache.keys()].filter(k => k.startsWith(c + '/')).map(snap), metadata: { fromCache: !loaded } })) })
+};
+window.claude = { use: async n => n === 'mcp' ? { callTool: async (_, t, i) => ({ payload: await tools[t](i) }) } : n === 'db' ? (await signedIn, db) : null };
+
+addEventListener('DOMContentLoaded', async () => {
+  const note = m => el('lmsg').textContent = m;
+  if (!C.supabaseUrl || !C.supabaseKey || !C.spotifyClientId) { el('login').hidden = false; el('lf').hidden = true; return note('This site is not set up yet: fill in config.js.') }
+  const q = new URLSearchParams(location.search), l = ls.get('sp_login');
+  if (q.has('state')) {
+    history.replaceState(null, '', home); ls.del('sp_login');
+    if (l && q.get('state') === l.state && q.has('code')) await token({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: home, code_verifier: l.v }).catch(() => 0);
+  }
+  sb = supabase.createClient(C.supabaseUrl, C.supabaseKey, { auth: { flowType: 'implicit' } });
+  const label = () => el('spc').textContent = ls.get('sp') ? 'Reconnect Spotify' : 'Connect Spotify'; label();
+  el('spc').onclick = connect;
+  el('out').onclick = async () => { await sb.auth.signOut(); ['sp', 'docs', 'lib', 'fil'].forEach(ls.del); location.reload() };
+  el('lf').onsubmit = async e => { e.preventDefault(); el('lb').disabled = true; const { error } = await sb.auth.signInWithOtp({ email: el('lem').value.trim(), options: { emailRedirectTo: home } }); el('lb').disabled = false; note(error ? 'Could not send the link: ' + error.message : 'Check your email and open the link on this device.') };
+  el('bk').onchange = async e => { try { const d = JSON.parse(await e.target.files[0].text()), rows = Object.entries(d); for (let i = 0; i < rows.length; i += 200) await put(rows.slice(i, i + 200)); el('bkm').textContent = 'Backup loaded.'; setTimeout(() => location.reload(), 900) } catch (x) { el('bkm').textContent = 'Could not load that file: ' + x.message } };
+  el('ex').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(Object.fromEntries(cache))], { type: 'application/json' })); a.download = 'latin-dj-backup.json'; a.click() };
+  let started = false;
+  const start = () => { if (started) return; started = true; el('login').hidden = true; (ls.get('docs') || []).forEach(([k, v]) => cache.set(k, v)); ready();
+    const go = () => pull().catch(() => loaded || setTimeout(go, 8000)); go(); addEventListener('focus', () => loaded && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName) && pull().catch(() => 0)) };
+  sb.auth.onAuthStateChange((_, s) => { if (s) setTimeout(start, 0) });
+  const { data } = await sb.auth.getSession(); if (data.session) start(); else if (!started) el('login').hidden = false;
+});
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+})();
