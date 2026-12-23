@@ -37,7 +37,9 @@ h1{font-size:clamp(24px,3.4vw,34px);font-stretch:85%;font-weight:750;line-height
 #tempo i.ba{background:var(--rose)}
 #tempo button.off i{opacity:.25}
 #tempo button:hover{background:var(--up)}
-#ax{padding-bottom:8px;display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--dim)}#ax output{font-size:17px;font-weight:700;color:var(--ink)}
+#sc5{position:relative;height:30px;margin-top:-4px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--dim)}#sc5 i{position:absolute;top:0;width:1px;height:5px;background:#7a6344}#sc5 i.m{height:9px;background:var(--dim)}#sc5 span{position:absolute;top:9px;transform:translateX(-50%);line-height:20px}#sc5 .in{color:var(--ink)}
+@media(max-width:760px){#sc5 .o{display:none}}
+#ax{padding-bottom:8px;display:flex;justify-content:center;align-items:baseline;font-size:13px;color:var(--dim)}#ax output{font-size:17px;font-weight:700;color:var(--ink)}
 #sl{position:relative;height:32px}#sl::before,#slf{content:"";position:absolute;top:13px;height:6px;border-radius:3px;left:0;right:0;background:var(--line)}#slf{background:var(--brass)}
 #sl input{position:absolute;left:-13px;width:calc(100% + 26px);top:0;height:32px;min-height:0;margin:0;padding:0;border:0;background:none;-webkit-appearance:none;appearance:none;pointer-events:none}
 #sl input::-webkit-slider-runnable-track{background:none;height:32px}#sl input::-moz-range-track{background:none}
@@ -74,7 +76,8 @@ h1{font-size:clamp(24px,3.4vw,34px);font-stretch:85%;font-weight:750;line-height
  <div id="chips" hidden></div>
  <div id="tempo" role="group" aria-label="Songs by dance BPM"></div>
  <div id="sl"><i id="slf"></i><input type="range" id="lo" min="75" max="225" step="5" value="75" aria-label="Lowest BPM"><input type="range" id="hi" min="75" max="225" step="5" value="225" aria-label="Highest BPM"></div>
- <div id="ax"><span>under 80</span><output id="slo" for="lo hi">All BPMs</output><button class="b" id="bx" hidden>Reset</button><span>220+</span></div>
+ <div id="sc5" aria-hidden="true"></div>
+ <div id="ax"><output id="slo" for="lo hi">All BPMs</output><button class="b" id="bx" hidden>Reset</button></div>
  <div id="fpan" hidden>
  <div id="snw" hidden><div class="sh"><span id="snl">Sound</span><button class="b" id="sgb" aria-pressed="false" hidden></button><button class="b" id="sna" hidden></button></div><div id="snd" role="group" aria-labelledby="snl"></div></div>
  <div class="fil">
@@ -224,7 +227,9 @@ function opts(el,first,vals,cur){const c={};vals.forEach(v=>c[v||'-']=(c[v||'-']
 const rowH=t=>{const g=genre(t),sc=songC(t),ac=artC(t),b=bpm(t),nt=[TG[t.id]?.note,SE[t.id]?.n].filter((x,i,l)=>x&&l.indexOf(x)===i).join(' · '),ky=key(t);
  return`<b>${esc(t.n)}</b><small>${esc(t.a.map(a=>a.n).join(', '))}${(x=>x.length?' · <i>'+esc(x.join(', '))+' suggested</i>':'')(F.sg?F.i.filter(u=>!t.p.includes(u)&&hasS(t,u)).map(u=>sndN(PL.find(p=>p.uri===u))):[])}${nt?' · <em>'+esc(nt)+'</em>':''}</small>`.replace(/^/,'<div>')+`</div><span class="g ${g.ok?'':'s'}">${esc(g.v||'No genre')}</span><span class="c ${sc||ac.ok?'':'s'}">${esc(sc||ac.v||'No country')}</span><span class="k ${keyS(t).ok?'':'s'}">${ky?esc(ky)+'<small>'+CAM[ky]+'</small>':'–'}</span><span class="n">${b.v||'–'}<small>BPM</small></span>`};
 // The slider covers 75 to 225 in steps of 5. Its ends mean "no limit".
+$('sc5').innerHTML=Array.from({length:31},(_,i)=>{const v=75+i*5,x=i/.3;return`<i class="${v%10?'':'m'}" style="left:${x}%"></i>`+(v%10?'':`<span data-v="${v}" class="${v%20?'o':''}" style="left:${x}%">${v}</span>`)}).join('');
 function slide(){const a=F.hi?Math.max(75,F.lo):75,b=F.hi?Math.min(225,F.hi):225;if(document.activeElement!==$('lo')||+$('lo').value!==a)$('lo').value=a;$('hi').value=b;
+ $('sc5').querySelectorAll('span').forEach(e=>{const v=+e.dataset.v;e.classList.toggle('in',v>=a&&v<=b)});
  $('lo').style.zIndex=a>150?2:1;$('hi').style.zIndex=1;$('slf').style.left=(a-75)/1.5+'%';$('slf').style.right=(225-b)/1.5+'%';
  $('slo').textContent=!F.hi?'All BPMs':a===75?'Under '+b+' BPM':b===225?a+' BPM and up':a+' to '+(b-1)+' BPM'}
 function draw(){dup=null;store.set('fil',F);
