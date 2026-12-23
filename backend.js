@@ -34,11 +34,19 @@ async function get(path, again) {
   return r.json();
 }
 const track = t => ({ uri: t.uri, name: t.name, creators: (t.artists || []).map(a => ({ name: a.name, uri: a.uri || '' })), parent: { name: t.album?.name }, playback: { duration_ms: t.duration_ms } });
+// Spotify's tempo, only if this Spotify app is allowed to read it. One refusal turns it off until the next sync.
+let noTempo = 0;
+async function tempos(ids) {
+  ids = [...new Set(ids.filter(Boolean))]; if (!ids.length || Date.now() - noTempo < 6e4) return {};
+  try { const d = await get('/audio-features?ids=' + ids.join(',')); return Object.fromEntries((d.audio_features || []).filter(Boolean).map(f => [f.id, f.tempo])) }
+  catch (e) { if (!e.retryable) { noTempo = Date.now(); console.info('Spotify tempo is not available: ' + e.message) } return {} }
+}
 const tools = {
   async get_collection_items({ uri, cursor = 0 }) {
     const d = await get(`/playlists/${uri.split(':').pop()}/items?limit=50&offset=${cursor}`);
     const e = (d.items || []).map(i => i.item || i.track).filter(t => t?.uri);
-    return { status: 'READY', entities: e.map(track), pagination: { next_cursor: d.next ? cursor + 50 : null } };
+    const bpm = await tempos(e.map(t => t.id));
+    return { status: 'READY', entities: e.map(t => ({ ...track(t), bpm: bpm[t.id] })), pagination: { next_cursor: d.next ? cursor + 50 : null } };
   },
   async get_entity({ uris }) { const d = await get(`/playlists/${uris[0].split(':').pop()}?fields=name`); return { entities: [{ name: d.name }] } },
   get_currently_playing: () => get('/me/player/currently-playing')

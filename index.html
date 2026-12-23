@@ -83,6 +83,7 @@ h1{font-size:clamp(24px,3.4vw,34px);font-stretch:85%;font-weight:750;line-height
 main{flex:1;display:flex;min-height:0;border-top:1px solid var(--line)}
 #list{flex:1;overflow-y:auto}
 .t{display:grid;grid-template-columns:minmax(0,1fr) 180px 140px 58px 60px;gap:14px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:9px 20px 9px 2px;min-height:58px}
+.t .n small{font-size:12px;font-weight:500;font-stretch:100%;line-height:1}.mt{flex:none;align-self:center;width:104px;margin-right:16px;min-height:44px;border:1px solid var(--brass);border-radius:8px;background:none;color:var(--brass);font-size:14px;font-weight:650;padding:2px 6px}.mt:hover,.mt[aria-pressed=true]{background:var(--brass);color:var(--on)}.mt[title^=No]{border-color:var(--line);color:var(--dim);font-weight:500}.mt[title^=No]:hover{background:var(--up)}
 .r:has(>.on){background:#35260f}.r{display:flex;border-bottom:1px solid #2a1f13}.f{flex:none;width:52px;border:0;background:none;padding:0;display:grid;place-items:center}.f path,#fh path{fill:none;stroke:#7a6344;stroke-width:1.600;stroke-linejoin:round}.f:hover path{stroke:var(--brass)}.f[aria-pressed=true] path{fill:#f2743a;stroke:#f2743a}
 #fh svg,#ph svg{width:18px;height:18px;vertical-align:-3px;margin-right:6px}#fh path,#ph path{fill:#f2743a;stroke:none}#fh[aria-pressed=true] path,#ph[aria-pressed=true] path{fill:var(--on)}
 .t:hover{background:var(--up)}.t.on{background:#35260f}
@@ -110,7 +111,7 @@ aside label{display:block;font-size:14px;color:var(--dim);margin:12px 0 4px}
 .mix button{display:flex;justify-content:space-between;gap:10px;width:100%;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 0;text-align:left;font-size:15px;min-height:44px}
 aside h3{font-size:16px;margin:20px 0 4px}
 @media(max-width:1000px){.t{grid-template-columns:minmax(0,1fr) 110px 95px 46px 48px;gap:10px}aside{width:340px}}
-@media(max-width:760px){.t{grid-template-columns:auto minmax(0,1fr) 44px 52px;padding:9px 14px 9px 0;gap:2px 12px}.f{width:44px}.t div{grid-column:1/3}.t .g{grid-row:2;grid-column:1}.t .c{grid-row:2;grid-column:2}.t .k{grid-row:1/3;grid-column:3}.t .n{grid-row:1/3;grid-column:4}
+@media(max-width:760px){.t{grid-template-columns:auto minmax(0,1fr) 44px 52px;padding:9px 8px 9px 0;gap:2px 8px}.f{width:40px}.mt{width:60px;margin-right:10px;font-size:13px;line-height:1.15}.t div{grid-column:1/3}.t .g{grid-row:2;grid-column:1}.t .c{grid-row:2;grid-column:2}.t .k{grid-row:1/3;grid-column:3}.t .n{grid-row:1/3;grid-column:4}
  aside{position:fixed;inset:0;width:auto;z-index:5;border:0}}
 dialog{background:var(--up);color:var(--ink);border:1px solid var(--line);border-radius:12px;max-width:600px;width:calc(100% - 24px);max-height:86vh;overflow:auto;padding:20px}
 dialog::backdrop{background:#000a}dialog h2{margin:0 0 6px;font-size:24px}dialog h3{margin:20px 0 6px;font-size:17px}
@@ -153,7 +154,7 @@ const fits=(a,b)=>{const x=CAM[a],y=CAM[b];if(!x||!y)return false;const n=parseI
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 
 let lib=store.get('lib',{t:[],at:0,hid:0}),PL=[],plOk=false,SE={},seAt='',TG={},AC={},tgOk=false,acOk=false,db=null,mcp=null,sel=null,limit=120,last=null,busy=false,shown=[],artSrc=null;
-let F=Object.assign({f:'all',q:'',g:'',c:'',p:'',so:'name',k:'',a:'',h:false,r:false,s:false,lo:0,hi:0},store.get('fil',{}));
+let F=Object.assign({f:'all',q:'',g:'',c:'',p:'',so:'name',k:'',m:'',a:'',h:false,r:false,s:false,lo:0,hi:0},store.get('fil',{}));
 const say=(m,bad)=>{$('msg').textContent=m;$('msg').className=bad?'bad':''};
 
 const RX=[[/not salsa/,'Not salsa'],[/cha ?cha/,'Cha cha chá'],[/latin jazz/,'Latin jazz'],[/pachanga/,'Pachanga'],[/salsa dura/,'Salsa dura'],[/roma\w*tic/,'Salsa romántica'],[/\btimba\b/,'Timba'],[/\bgua?n?gu\w*nco/,'Guaguancó'],[/\bmambo\b/,'Mambo'],[/\bson\b/,'Son']];
@@ -179,7 +180,8 @@ function bpm(t){const m=TG[t.id]?.bpm;if(m)return{v:m,src:'Set by you'};
  return{v:Math.round(r),src:'From '+w}}
 const review=t=>!(genre(t).ok&&(artC(t).ok));
 
-function filt(skip){const q=norm(F.q),ar=norm(F.a);return lib.t.filter(t=>{
+function filt(skip){const q=norm(F.q),ar=norm(F.a),mb=F.m&&by(F.m)?bpm(by(F.m)).v:0;return lib.t.filter(t=>{
+ if(mb&&!(bpm(t).v&&Math.abs(bpm(t).v-mb)<=5))return 0;
  if(ar&&!t.a.some(a=>norm(a.n).includes(ar)))return 0;
  if(F.f!=='all'&&fam(t)!==F.f)return 0;if(F.p&&!t.p.includes(F.p))return 0;if(F.s&&!SE[t.id])return 0;if(F.h&&!hot(t))return 0;if(F.r&&!review(t))return 0;
  if(F.g&&(F.g==='-'?genre(t).v:genre(t).v!==F.g))return 0;if(F.c&&(F.c==='-'?country(t):country(t)!==F.c))return 0;
@@ -190,7 +192,7 @@ const cmp={name:(a,b)=>a.n.localeCompare(b.n),artist:(a,b)=>(a.a[0]?.n||'').loca
 function opts(el,first,vals,cur){const c={};vals.forEach(v=>c[v||'-']=(c[v||'-']||0)+1);if(cur&&!c[cur])c[cur]=0;
  el.innerHTML='<option value="">'+first+'</option>'+Object.keys(c).filter(k=>k!=='-').sort().map(k=>`<option value="${esc(k)}">${esc(k)} (${c[k]})</option>`).join('')+(c['-']?`<option value="-">Not set (${c['-']})</option>`:'');el.value=cur}
 const rowH=t=>{const g=genre(t),sc=songC(t),ac=artC(t),b=bpm(t),nt=[TG[t.id]?.note,SE[t.id]?.n].filter((x,i,l)=>x&&l.indexOf(x)===i).join(' · '),ky=key(t);
- return`<b>${esc(t.n)}</b><small>${esc(t.a.map(a=>a.n).join(', '))}${nt?' · <em>'+esc(nt)+'</em>':''}</small>`.replace(/^/,'<div>')+`</div><span class="g ${g.ok?'':'s'}">${esc(g.v||'No genre')}</span><span class="c ${sc||ac.ok?'':'s'}">${esc(sc||ac.v||'No country')}</span><span class="k">${ky?esc(ky)+'<small>'+CAM[ky]+'</small>':'–'}</span><span class="n">${b.v||'–'}</span>`};
+ return`<b>${esc(t.n)}</b><small>${esc(t.a.map(a=>a.n).join(', '))}${nt?' · <em>'+esc(nt)+'</em>':''}</small>`.replace(/^/,'<div>')+`</div><span class="g ${g.ok?'':'s'}">${esc(g.v||'No genre')}</span><span class="c ${sc||ac.ok?'':'s'}">${esc(sc||ac.v||'No country')}</span><span class="k">${ky?esc(ky)+'<small>'+CAM[ky]+'</small>':'–'}</span><span class="n">${b.v||'–'}<small>BPM</small></span>`};
 // The slider covers 75 to 225 in steps of 5. Its ends mean "no limit".
 function slide(){const a=F.hi?Math.max(75,F.lo):75,b=F.hi?Math.min(225,F.hi):225;if(document.activeElement!==$('lo')||+$('lo').value!==a)$('lo').value=a;$('hi').value=b;
  $('lo').style.zIndex=a>150?2:1;$('hi').style.zIndex=1;$('slf').style.left=(a-75)/1.5+'%';$('slf').style.right=(225-b)/1.5+'%';
@@ -201,7 +203,8 @@ function draw(){store.set('fil',F);
  $('tempo').innerHTML=bins.map((x,i)=>{const lo=i?75+i*5:1,hi=i===29?999:80+i*5,n=x[0]+x[1],on=!F.hi||(lo>=F.lo&&hi<=F.hi);return`<button data-lo="${lo}" data-hi="${hi}" class="${on?'':'off'}" aria-label="${i?lo:'under 80'}${i===29?' and up':i?' to '+(hi-1):''} BPM, ${n} songs" title="${n} songs"><i class="ba" style="height:${x[1]/mx*100}%"></i><i style="height:${x[0]/mx*100}%"></i></button>`}).join('');
  slide();
  shown=filt().sort(cmp[F.so]||cmp.name);
- $('rows').innerHTML=shown.slice(0,limit).map(t=>`<div class="r">${flame(t)}<button class="t${t.id===sel?' on':''}" data-id="${esc(t.id)}">${rowH(t)}</button></div>`).join('');
+ const mo=F.m&&by(F.m);if(mo){const v=bpm(mo).v,d=t=>t===mo?-1:Math.abs(bpm(t).v-v);shown.sort((x,y)=>d(x)-d(y))}
+ $('rows').innerHTML=shown.slice(0,limit).map(t=>`<div class="r">${flame(t)}<button class="t${t.id===sel?' on':''}" data-id="${esc(t.id)}">${rowH(t)}</button><button class="mt" data-mt="${esc(t.id)}" ${F.m===t.id?'aria-pressed="true"':''} title="${bpm(t).v?'Show songs within 5 BPM':'No BPM yet. Open the song to add it'}">${bpm(t).v?'BPM Match':'Add BPM'}</button></div>`).join('');
  $('more').hidden=shown.length<=limit;$('count').textContent=lib.t.length?shown.length+' of '+lib.t.length+' songs':'';
  opts($('fg'),'All genres',lib.t.map(t=>genre(t).v),F.g);opts($('fc'),'All countries',lib.t.map(country),F.c);
  $('fk').innerHTML='<option value="">All keys</option><option value="-">No key yet</option>'+KEYS.flat().map(k=>`<option value="${k}">${k} · ${CAM[k]}</option>`).join('')+'<optgroup label="Mixes well with">'+KEYS.flat().map(k=>`<option value="~${k}">Mixes with ${k} · ${CAM[k]}</option>`).join('')+'</optgroup>';$('fk').value=F.k;
@@ -210,9 +213,9 @@ function draw(){store.set('fil',F);
  $('fr').setAttribute('aria-pressed',F.r);$('fh').setAttribute('aria-pressed',F.h);$('fs').setAttribute('aria-pressed',F.s);$('so').value=F.so;if(document.activeElement!==$('q'))$('q').value=F.q;
  if(document.activeElement!==$('fa'))$('fa').value=F.a;
  if(lib.t!==artSrc){artSrc=lib.t;const c={};lib.t.forEach(t=>t.a.forEach(a=>c[a.n]=(c[a.n]||0)+1));$('da').innerHTML=Object.keys(c).sort((x,y)=>x.localeCompare(y)).map(n=>`<option value="${esc(n)}">${c[n]} song${c[n]>1?'s':''}</option>`).join('')}
- const ch=[];if(F.hi)ch.push(['bpm',$('slo').textContent]);if(F.a)ch.push(['a',F.a]);if(F.g)ch.push(['g',F.g==='-'?'No genre':F.g]);if(F.c)ch.push(['c',F.c==='-'?'No country':F.c]);if(F.k)ch.push(['k',F.k==='-'?'No key yet':F.k[0]==='~'?'Mixes with '+F.k.slice(1):'Key '+F.k]);if(F.p)ch.push(['p',PL.find(p=>p.uri===F.p)?.name||'Playlist']);
+ const ch=[];if(mo)ch.push(['m','Within 5 BPM of '+mo.n+' ('+bpm(mo).v+')']);if(F.hi)ch.push(['bpm',$('slo').textContent]);if(F.a)ch.push(['a',F.a]);if(F.g)ch.push(['g',F.g==='-'?'No genre':F.g]);if(F.c)ch.push(['c',F.c==='-'?'No country':F.c]);if(F.k)ch.push(['k',F.k==='-'?'No key yet':F.k[0]==='~'?'Mixes with '+F.k.slice(1):'Key '+F.k]);if(F.p)ch.push(['p',PL.find(p=>p.uri===F.p)?.name||'Playlist']);
  $('chips').hidden=!ch.length;$('chips').innerHTML=ch.map(([k,v])=>`<button data-x="${k}" aria-label="Remove filter ${esc(v)}">${esc(v)}</button>`).join('');$('ft').textContent='Filters'+(ch.length?' ('+ch.length+')':'');
- $('clr').hidden=!(F.q||F.g||F.c||F.p||F.k||F.a||F.h||F.r||F.s||F.hi||F.f!=='all');
+ $('clr').hidden=!(F.q||F.g||F.c||F.p||F.k||F.a||F.h||F.m||F.r||F.s||F.hi||F.f!=='all');
  $('empty').hidden=shown.length>0;$('empty').textContent=lib.t.length?'No songs match these filters. Clear filters to see everything.':busy?'Reading your playlists from Spotify…':'No songs yet. Press Sync Spotify to read your playlists.'}
 let dq;const soon=()=>{clearTimeout(dq);dq=setTimeout(draw,60)};
 const by=id=>lib.t.find(t=>t.id===id);
@@ -224,7 +227,7 @@ function panel(){const t=by(sel),p=$('pan');p.hidden=!t;if(!t)return;const g=gen
  <h2>${esc(t.n)}</h2><p>${esc(t.a.map(a=>a.n).join(', '))}<br>${esc(t.al)} · ${m}:${sc}</p>
  <div class="two"><div><label for="eb">Dance BPM</label><input id="eb" type="number" inputmode="numeric" min="40" max="260" value="${b.v||''}" placeholder="–" ${dis}></div>
  <div><label for="ek">Key</label><select id="ek" ${dis}><option value="">Not set</option>${KEYS.map(p=>p.map(k=>`<option value="${k}" ${k===ky?'selected':''}>${k} · ${CAM[k]}</option>`).join('')).join('')}</select></div></div>
- <div class="act" style="margin:8px 0 0"><button class="b" id="tap" ${dis}>Tap tempo</button><button class="b" id="hf" ${dis}>Half</button><button class="b" id="db" ${dis}>Double</button></div><div class="src" id="bs">${esc(b.src)}</div>
+ <div class="act" style="margin:8px 0 0"><button class="b go" id="mp">BPM Match</button><button class="b" id="tap" ${dis}>Tap tempo</button><button class="b" id="hf" ${dis}>Half</button><button class="b" id="db" ${dis}>Double</button></div><div class="src" id="bs">${esc(b.src)}</div>
  <label for="en" class="nl">Notes</label><textarea id="en" rows="6" placeholder="Energy, solos, breaks, where to mix in or out…" ${dis}>${esc(TG[t.id]?.note||'')}</textarea><div class="src" id="ns">Saves as you type.</div>
  ${s?.n?`<p class="sn"><b>Serato note</b><br>${esc(s.n)}</p>`:''}
  <label for="eg">Genre</label><input id="eg" list="dg" value="${esc(g.v)}" ${dis}><div class="src">${esc(g.src)}</div>
@@ -255,6 +258,7 @@ $('pan').addEventListener('change',e=>{const t=by(sel),v=e.target.value;if(!t)re
  const u=$('un');if(u)u.hidden=false});
 $('pan').addEventListener('click',e=>{const t=by(sel),go=e.target.closest('[data-go]');if(go)return pick(go.dataset.go,1);if(!t)return;const id=e.target.id;
  if(e.target.closest('#ph'))return setHot(t);
+ if(id==='mp')return match(t);
  if(id==='tap')tap(t);
  if(id==='x'){flush();sel=null;panel();draw()}
  if(id==='hf'||id==='db'){const b=bpm(t).v;if(b){save('tags',t.id,{bpm:Math.round(id==='hf'?b/2:b*2)});panel()}}
@@ -265,7 +269,10 @@ $('pan').addEventListener('click',e=>{const t=by(sel),go=e.target.closest('[data
   if(nx)pick(nx.id,1)}});
 
 const setHot=t=>{save('tags',t.id,{hot:!hot(t)});const p=$('ph');if(p&&sel===t.id)p.setAttribute('aria-pressed',hot(t))};
-$('rows').addEventListener('click',e=>{const f=e.target.closest('.f');if(f){const t=by(f.dataset.hot);setHot(t);f.setAttribute('aria-pressed',hot(t));return}const r=e.target.closest('.t');if(r)pick(r.dataset.id)});
+const match=t=>{if(!bpm(t).v){pick(t.id,1);$('eb')?.focus();say('Add a BPM for '+t.n+', or use Tap tempo, then press BPM Match.');return}
+ if(F.m===t.id)F.m='';else{F={f:'all',q:'',g:'',c:'',p:'',k:'',a:'',m:t.id,so:F.so,h:false,r:false,s:false,lo:0,hi:0};$('q').value='';$('fa').value=''}limit=120;draw();$('list').scrollTop=0;
+ if(F.m){const no=lib.t.filter(x=>!bpm(x).v).length;say((shown.length-1)+(shown.length===2?' song':' songs')+' within 5 BPM of '+t.n+' ('+bpm(t).v+').'+(no?' '+no+' songs have no BPM yet, so they can’t be matched.':''))}};
+$('rows').addEventListener('click',e=>{const mt=e.target.closest('.mt');if(mt)return match(by(mt.dataset.mt));const f=e.target.closest('.f');if(f){const t=by(f.dataset.hot);setHot(t);f.setAttribute('aria-pressed',hot(t));return}const r=e.target.closest('.t');if(r)pick(r.dataset.id)});
 $('more').onclick=()=>{limit+=200;draw()};
 $('tempo').onclick=e=>{const b=e.target.closest('button');if(!b)return;const lo=+b.dataset.lo,hi=+b.dataset.hi;if(F.lo===lo&&F.hi===hi)F.lo=F.hi=0;else{F.lo=lo;F.hi=hi}limit=120;draw()};
 for(const id of['lo','hi'])$(id).oninput=()=>{let a=+$('lo').value,b=+$('hi').value;if(b-a<5){if(id==='lo')a=b-5;else b=a+5;if(a<75){a=75;b=80}if(b>225){b=225;a=220}}
@@ -276,7 +283,7 @@ $('chips').onclick=e=>{const k=e.target.dataset.x;if(!k)return;if(k==='bpm')F.lo
 let at;$('fa').oninput=e=>{clearTimeout(at);at=setTimeout(()=>{F.a=e.target.value.trim();limit=120;draw()},200)};
 let qt;$('q').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{F.q=e.target.value;limit=120;draw()},150)};
 for(const[i,k]of[['fg','g'],['fc','c'],['fk','k'],['fp','p'],['so','so']])$(i).onchange=e=>{F[k]=e.target.value;limit=120;draw()};
-$('tog').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f)F.f=b.dataset.f;else if(b.id==='fh')F.h=!F.h;else if(b.id==='fr')F.r=!F.r;else if(b.id==='fs')F.s=!F.s;else{F={f:'all',q:'',g:'',c:'',p:'',k:'',a:'',so:F.so,h:false,r:false,s:false,lo:0,hi:0};$('q').value='';$('fa').value=''}limit=120;draw()};
+$('tog').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f)F.f=b.dataset.f;else if(b.id==='fh')F.h=!F.h;else if(b.id==='fr')F.r=!F.r;else if(b.id==='fs')F.s=!F.s;else{F={f:'all',q:'',g:'',c:'',p:'',k:'',a:'',m:'',so:F.so,h:false,r:false,s:false,lo:0,hi:0};$('q').value='';$('fa').value=''}limit=120;draw()};
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||$('set').open)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){const i=shown.findIndex(t=>t.id===sel),n=shown[i+(e.key==='ArrowDown'?1:-1)];if(n){e.preventDefault();pick(n.id,1)}}if(e.key==='/'){e.preventDefault();$('q').focus()}});
 
 const why=e=>({needs_reauth:'Your Spotify sign-in expired. Press Reconnect Spotify under Sources.',server_not_connected:'Spotify is not connected yet. Open Sources and press Connect Spotify.',consent_required:'Allow this page to use Spotify, then sync again.',approval_required:'Allow this page to use Spotify, then sync again.',rate_limited:'Spotify asked us to slow down. Try again in a minute.'}[e?.code]||'Spotify did not answer: '+(e?.message||e?.code||e));
@@ -292,7 +299,7 @@ async function sync(){if(busy)return;if(!plOk||!PL.length){say(plOk?'Add a playl
  draw();panel();if(fail.length)say((fail.length===PL.length?'':'Synced, except '+fail.map(p=>p.name).join(', ')+'. ')+why(err),1);else fresh()}
 function fresh(){if(!lib.at)return;const d=new Date(lib.at);say('Synced with Spotify '+d.toLocaleDateString([],{month:'short',day:'numeric'})+' at '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.'+(lib.hid?' Spotify held back '+lib.hid+' playlist entries for licensing.':''))}
 $('sync').onclick=sync;
-$('now').onclick=async()=>{const b=$('now');b.disabled=true;try{const d=await spot('get_currently_playing',{}),m=/spotify:track:(\w{22})/.exec(JSON.stringify(d));if(!m)say('Nothing is playing in Spotify right now. Songs loaded on a Serato deck may not show up here.');else if(by(m[1])){F={f:'all',q:'',g:'',c:'',p:'',k:'',a:'',so:F.so,h:false,r:false,s:false,lo:0,hi:0};$('q').value='';draw();const i=shown.findIndex(t=>t.id===m[1]);if(i>=limit){limit=i+50;draw()}pick(m[1],1);say('Playing on Spotify: '+by(m[1]).n)}else say('The song playing on Spotify is not in your synced playlists.')}catch(e){say(why(e),1)}b.disabled=false};
+$('now').onclick=async()=>{const b=$('now');b.disabled=true;try{const d=await spot('get_currently_playing',{}),m=/spotify:track:(\w{22})/.exec(JSON.stringify(d));if(!m)say('Nothing is playing in Spotify right now. Songs loaded on a Serato deck may not show up here.');else if(by(m[1])){F={f:'all',q:'',g:'',c:'',p:'',k:'',a:'',m:'',so:F.so,h:false,r:false,s:false,lo:0,hi:0};$('q').value='';draw();const i=shown.findIndex(t=>t.id===m[1]);if(i>=limit){limit=i+50;draw()}pick(m[1],1);say('Playing on Spotify: '+by(m[1]).n)}else say('The song playing on Spotify is not in your synced playlists.')}catch(e){say(why(e),1)}b.disabled=false};
 
 function sources(){$('pls').innerHTML=PL.map((p,i)=>`<div class="pl"><div>${esc(p.name)}</div><span>${esc(p.genre||p.fam)}</span><button class="b" data-rm="${i}" aria-label="Remove ${esc(p.name)}">Remove</button></div>`).join('')||'<p>No playlists yet.</p>';
  const n=Object.keys(SE).length;$('ser').textContent=n?n+' songs with Serato details, read '+(seAt||'earlier')+'.':'No Serato details yet.'}
