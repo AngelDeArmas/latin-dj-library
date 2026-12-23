@@ -31,13 +31,13 @@ header{padding:14px 20px 0;flex:none}
 h1{font-size:clamp(24px,3.4vw,34px);font-stretch:85%;font-weight:750;line-height:1.05;margin:0;flex:1 1 220px}
 #msg{font-size:14px;color:var(--dim);margin:6px 0 0;min-height:20px}
 #msg.bad{color:var(--rose)}
-#tempo{display:flex;align-items:flex-end;gap:2px;height:84px;margin-top:8px}
+#tempo{display:flex;align-items:flex-end;gap:2px;height:34px;margin-top:2px}
 #tempo button{flex:1;height:100%;border:0;padding:0;background:none;display:flex;flex-direction:column;justify-content:flex-end}
 #tempo i{display:block;background:var(--brass);min-height:0}
 #tempo i.ba{background:var(--rose)}
 #tempo button.off i{opacity:.25}
 #tempo button:hover{background:var(--up)}
-#ax{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--dim)}#ax output{font-size:17px;font-weight:700;color:var(--ink)}
+#ax{padding-bottom:8px;display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--dim)}#ax output{font-size:17px;font-weight:700;color:var(--ink)}
 #sl{position:relative;height:32px}#sl::before,#slf{content:"";position:absolute;top:13px;height:6px;border-radius:3px;left:0;right:0;background:var(--line)}#slf{background:var(--brass)}
 #sl input{position:absolute;left:-13px;width:calc(100% + 26px);top:0;height:32px;min-height:0;margin:0;padding:0;border:0;background:none;-webkit-appearance:none;appearance:none;pointer-events:none}
 #sl input::-webkit-slider-runnable-track{background:none;height:32px}#sl input::-moz-range-track{background:none}
@@ -47,11 +47,11 @@ h1{font-size:clamp(24px,3.4vw,34px);font-stretch:85%;font-weight:750;line-height
 .bar{display:grid;grid-template-columns:minmax(0,1fr) 190px auto;gap:8px;margin:8px 0}
 #ft::after{content:"";display:inline-block;width:8px;height:8px;margin:0 0 3px 10px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}#ft[aria-expanded=true]::after{transform:rotate(225deg);margin-bottom:-2px}
 #chips{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:10px}#chips button{background:#35260f;border:1px solid var(--brass);border-radius:99px;min-height:34px;padding:2px 12px;font-size:14px}#chips button::after{content:"×";margin-left:8px;color:var(--brass);font-weight:700}
-#fpan{border-top:1px solid var(--line);padding-top:6px}
+#fpan{border-top:1px solid var(--line);padding-top:4px}#bx{min-height:28px;padding:0 10px;margin-left:10px;font-size:13px}
 .fil{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:8px 0 12px}.fil label{font-size:13px;color:var(--dim)}.fil input,.fil select{display:block;font-size:16px;color:var(--ink);margin-top:2px}
 .row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-bottom:10px}
 .row2 #count{margin-left:auto;color:var(--dim);font-size:14px}
-@media(max-width:760px){header{padding:10px 14px 0}.bar{grid-template-columns:minmax(0,1fr) auto}.bar #q{grid-column:1/-1}.fil{grid-template-columns:1fr 1fr}.fil label:first-child{grid-column:1/-1}#tempo{height:52px}.row2 .b{padding:0 10px;font-size:14px}}
+@media(max-width:760px){header{padding:10px 14px 0}.bar{grid-template-columns:minmax(0,1fr) auto}.bar #q{grid-column:1/-1}.fil{grid-template-columns:1fr 1fr}.fil label:first-child{grid-column:1/-1}#tempo{height:28px}.row2 .b{padding:0 10px;font-size:14px}}
 </style>
 <header>
  <div class="top"><h1>Latin DJ library</h1>
@@ -69,10 +69,10 @@ h1{font-size:clamp(24px,3.4vw,34px);font-stretch:85%;font-weight:750;line-height
   <button class="b" id="fh" aria-pressed="false">Popular</button><button class="b" id="fr" aria-pressed="false">Needs review</button><button class="b" id="fs" aria-pressed="false">In Serato</button>
   <button class="b" id="clr" hidden>Clear filters</button><span id="count"></span></div>
  <div id="chips" hidden></div>
- <div id="fpan" hidden>
  <div id="tempo" role="group" aria-label="Songs by dance BPM"></div>
  <div id="sl"><i id="slf"></i><input type="range" id="lo" min="75" max="225" step="5" value="75" aria-label="Lowest BPM"><input type="range" id="hi" min="75" max="225" step="5" value="225" aria-label="Highest BPM"></div>
- <div id="ax"><span>under 80</span><output id="slo" for="lo hi">All BPMs</output><span>220+</span></div>
+ <div id="ax"><span>under 80</span><output id="slo" for="lo hi">All BPMs</output><button class="b" id="bx" hidden>Reset</button><span>220+</span></div>
+ <div id="fpan" hidden>
  <div class="fil">
   <label>Artist<input id="fa" list="da" placeholder="Type a name" autocomplete="off"></label>
   <label>Genre<select id="fg"></select></label><label>Country<select id="fc"></select></label>
@@ -215,9 +215,9 @@ function draw(){store.set('fil',F);
  $('fr').setAttribute('aria-pressed',F.r);$('fh').setAttribute('aria-pressed',F.h);$('fs').setAttribute('aria-pressed',F.s);$('so').value=F.so;if(document.activeElement!==$('q'))$('q').value=F.q;
  if(document.activeElement!==$('fa'))$('fa').value=F.a;
  if(lib.t!==artSrc){artSrc=lib.t;const c={};lib.t.forEach(t=>t.a.forEach(a=>c[a.n]=(c[a.n]||0)+1));$('da').innerHTML=Object.keys(c).sort((x,y)=>x.localeCompare(y)).map(n=>`<option value="${esc(n)}">${c[n]} song${c[n]>1?'s':''}</option>`).join('')}
- const ch=[];if(mo)ch.push(['m','Within 5 BPM of '+mo.n+' ('+bpm(mo).v+')']);if(F.hi)ch.push(['bpm',$('slo').textContent]);if(F.a)ch.push(['a',F.a]);if(F.g)ch.push(['g',F.g==='-'?'No genre':F.g]);if(F.c)ch.push(['c',F.c==='-'?'No country':F.c]);if(F.k)ch.push(['k',F.k==='-'?'No key yet':F.k[0]==='~'?'Mixes with '+F.k.slice(1):'Key '+F.k]);if(F.p)ch.push(['p',PL.find(p=>p.uri===F.p)?.name||'Playlist']);
+ const ch=[];if(mo)ch.push(['m','Within 5 BPM of '+mo.n+' ('+bpm(mo).v+')']);if(F.a)ch.push(['a',F.a]);if(F.g)ch.push(['g',F.g==='-'?'No genre':F.g]);if(F.c)ch.push(['c',F.c==='-'?'No country':F.c]);if(F.k)ch.push(['k',F.k==='-'?'No key yet':F.k[0]==='~'?'Mixes with '+F.k.slice(1):'Key '+F.k]);if(F.p)ch.push(['p',PL.find(p=>p.uri===F.p)?.name||'Playlist']);
  $('chips').hidden=!ch.length;$('chips').innerHTML=ch.map(([k,v])=>`<button data-x="${k}" aria-label="Remove filter ${esc(v)}">${esc(v)}</button>`).join('');$('ft').textContent='Filters'+(ch.length?' ('+ch.length+')':'');
- $('clr').hidden=!(F.q||F.g||F.c||F.p||F.k||F.a||F.h||F.m||F.r||F.s||F.hi||F.f!=='all');
+ $('bx').hidden=!F.hi;$('clr').hidden=!(F.q||F.g||F.c||F.p||F.k||F.a||F.h||F.m||F.r||F.s||F.hi||F.f!=='all');
  $('empty').hidden=shown.length>0;$('empty').textContent=lib.t.length?'No songs match these filters. Clear filters to see everything.':busy?'Reading your playlists from Spotify…':'No songs yet. Press Sync Spotify to read your playlists.'}
 let dq;const soon=()=>{clearTimeout(dq);dq=setTimeout(draw,60)};
 const by=id=>lib.t.find(t=>t.id===id);
@@ -280,6 +280,7 @@ $('tempo').onclick=e=>{const b=e.target.closest('button');if(!b)return;const lo=
 for(const id of['lo','hi'])$(id).oninput=()=>{let a=+$('lo').value,b=+$('hi').value;if(b-a<5){if(id==='lo')a=b-5;else b=a+5;if(a<75){a=75;b=80}if(b>225){b=225;a=220}}
  if(a===75&&b===225)F.lo=F.hi=0;else{F.lo=a===75?1:a;F.hi=b===225?999:b}limit=120;slide();soon()};
 const openF=o=>{$('fpan').hidden=!o;$('ft').setAttribute('aria-expanded',o);store.set('fopen',o)};openF(store.get('fopen',false));
+$('bx').onclick=()=>{F.lo=F.hi=0;limit=120;draw()};
 $('ft').onclick=()=>openF($('fpan').hidden);
 $('chips').onclick=e=>{const k=e.target.dataset.x;if(!k)return;if(k==='bpm')F.lo=F.hi=0;else F[k]='';if(k==='a')$('fa').value='';limit=120;draw()};
 let at;$('fa').oninput=e=>{clearTimeout(at);at=setTimeout(()=>{F.a=e.target.value.trim();limit=120;draw()},200)};
