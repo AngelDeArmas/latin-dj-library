@@ -60,6 +60,7 @@ h1{font-size:clamp(24px,3.4vw,34px);font-stretch:85%;font-weight:750;line-height
   <button class="b" id="now">What’s playing</button>
   <button class="b" id="float" hidden>Float over Serato</button>
   <button class="b" id="inst" hidden>Install on this computer</button>
+  <button class="b" id="slb" aria-pressed="false">Set list</button>
   <button class="b" id="setb">Sources</button>
   <button class="b go" id="sync">Sync Spotify</button></div>
  <p id="msg" role="status">Loading your library…</p>
@@ -116,13 +117,21 @@ aside h3{font-size:16px;margin:20px 0 4px}
 @media(max-width:1000px){.t{grid-template-columns:minmax(0,1fr) 110px 95px 46px 48px;gap:10px}aside{width:340px}}
 @media(max-width:760px){.t{grid-template-columns:auto minmax(0,1fr) 44px 52px;padding:9px 8px 9px 0;gap:2px 8px}.f{width:40px}.mt{width:60px;margin-right:10px;font-size:13px;line-height:1.15}.t div{grid-column:1/3}.t .g{grid-row:2;grid-column:1}.t .c{grid-row:2;grid-column:2}.t .k{grid-row:1/3;grid-column:3}.t .n{grid-row:1/3;grid-column:4}
  aside{position:fixed;inset:0;width:auto;z-index:5;border:0}}
+.add{flex:none;align-self:center;width:44px;height:44px;margin-right:16px;border:1px solid var(--line);border-radius:8px;background:none;color:var(--brass);font-size:24px;line-height:1;padding:0}.add:hover{border-color:var(--brass)}.add[aria-pressed=true]{background:var(--brass);color:var(--on);border-color:var(--brass);font-size:19px;font-weight:700}.mt{margin-right:8px!important}
+#sp ol{list-style:none;margin:10px 0 0;padding:0}#sp li{border-top:1px solid var(--line)}.sr{display:grid;grid-template-columns:34px minmax(0,1fr) auto 40px;align-items:center;gap:4px}
+.gr,.rm{border:0;background:none;min-height:52px;padding:0;color:var(--dim);font-variant-numeric:tabular-nums}.gr{cursor:grab;touch-action:none;text-align:left;font-size:15px}.gr::after{content:"⠿";margin-left:5px;color:#8d7450}.rm{font-size:22px}.rm:hover,.gr:hover{color:var(--ink)}
+.so{border:0;background:none;text-align:left;padding:7px 4px;min-height:52px}.so b,.so small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.so small{font-size:14px;color:var(--dim)}.sv{text-align:right;font-weight:700;font-size:19px;font-stretch:80%;line-height:1.15}.sv small{display:block;font-size:13px;font-weight:650;color:#b98c7f}
+.jp{display:flex;gap:6px;flex-wrap:wrap;padding:6px 0 0 34px;font-size:14px;color:var(--dim)}.jp b{color:var(--rose);font-weight:650}#sp li.dr{background:#35260f;outline:1px solid var(--brass)}
+#sp .sn1{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}#sp .fx .sr{grid-template-columns:minmax(0,1fr) auto 44px;border-top:1px solid var(--line);gap:8px}#sp .fx .add{margin:0}
+#list{container-type:inline-size}@container(max-width:940px){.t{grid-template-columns:minmax(0,1fr) 104px 84px 46px 46px;gap:10px;padding-right:12px}}
+@media(max-width:760px){.t{grid-template-columns:auto minmax(0,1fr) 46px!important}.t .n{grid-row:1!important;grid-column:3!important}.t .n small{display:none}.t .k{grid-row:2!important;grid-column:3!important;font-size:13px}.t .k small{display:none}.mt{width:56px!important;margin-right:6px!important}.add{margin-right:8px}}
 dialog{background:var(--up);color:var(--ink);border:1px solid var(--line);border-radius:12px;max-width:600px;width:calc(100% - 24px);max-height:86vh;overflow:auto;padding:20px}
 dialog::backdrop{background:#000a}dialog h2{margin:0 0 6px;font-size:24px}dialog h3{margin:20px 0 6px;font-size:17px}
 dialog p{font-size:15px;color:var(--dim);margin:0 0 10px}
 .pl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0;font-size:15px}
 .pl span{color:var(--dim);font-size:14px}
 </style>
-<main><div id="list"><div id="rows"></div><button class="b" id="more" hidden>Show more</button><div id="empty" hidden></div></div><aside id="pan" hidden aria-label="Song details"></aside></main>
+<main><div id="list"><div id="rows"></div><button class="b" id="more" hidden>Show more</button><div id="empty" hidden></div></div><aside id="pan" hidden aria-label="Song details"></aside><aside id="sp" hidden aria-label="Set list"></aside></main>
 <dialog id="set"><h2>Sources</h2>
  <div class="act"><button class="b go" id="spc">Connect Spotify</button><button class="b" id="out">Sign out</button></div><h3>Spotify playlists</h3><div id="pls"></div>
  <label for="plu" style="margin-top:12px;display:block">Add a playlist link from Spotify</label>
@@ -223,9 +232,9 @@ function draw(){dup=null;store.set('fil',F);
  const mx=Math.max(1,...bins.map(x=>x[0]+x[1]));
  $('tempo').innerHTML=bins.map((x,i)=>{const lo=i?75+i*5:1,hi=i===29?999:80+i*5,n=x[0]+x[1],on=!F.hi||(lo>=F.lo&&hi<=F.hi);return`<button data-lo="${lo}" data-hi="${hi}" class="${on?'':'off'}" aria-label="${i?lo:'under 80'}${i===29?' and up':i?' to '+(hi-1):''} BPM, ${n} songs" title="${n} songs"><i class="ba" style="height:${x[1]/mx*100}%"></i><i style="height:${x[0]/mx*100}%"></i></button>`}).join('');
  slide();
- shown=filt().sort(cmp[F.so]||cmp.name);if(F.h)shown.sort((a,b)=>maybe(a)-maybe(b));{const i=shown.findIndex(t=>t.id===sel);if(i>=0)lastI=i}
+ setP();shown=filt().sort(cmp[F.so]||cmp.name);if(F.h)shown.sort((a,b)=>maybe(a)-maybe(b));{const i=shown.findIndex(t=>t.id===sel);if(i>=0)lastI=i}
  const mo=F.m&&by(F.m);if(mo){const v=bpm(mo).v,d=t=>t===mo?-1:Math.abs(bpm(t).v-v);shown.sort((x,y)=>d(x)-d(y))}
- $('rows').innerHTML=shown.slice(0,limit).map(t=>`<div class="r">${flame(t)}<button class="t${t.id===sel?' on':''}" data-id="${esc(t.id)}">${rowH(t)}</button><button class="mt" data-mt="${esc(t.id)}" ${F.m===t.id?'aria-pressed="true"':''} title="${bpm(t).v?'Show songs within 5 BPM':'No BPM yet. Open the song to add it'}">${bpm(t).v?'BPM Match':'Add BPM'}</button></div>`).join('');
+ $('rows').innerHTML=shown.slice(0,limit).map(t=>`<div class="r">${flame(t)}<button class="t${t.id===sel?' on':''}" data-id="${esc(t.id)}">${rowH(t)}</button><button class="mt" data-mt="${esc(t.id)}" ${F.m===t.id?'aria-pressed="true"':''} title="${bpm(t).v?'Show songs within 5 BPM':'No BPM yet. Open the song to add it'}">${bpm(t).v?'BPM Match':'Add BPM'}</button>${addB(t)}</div>`).join('');
  $('more').hidden=shown.length<=limit;$('count').textContent=lib.t.length?shown.length+' of '+lib.t.length+' songs':'';
  opts($('fg'),'All genres',lib.t.map(t=>genre(t).v),F.g);opts($('fc'),'All countries',lib.t.map(country),F.c);
  $('fk').innerHTML='<option value="">All keys</option><option value="-">No key yet</option>'+KEYS.flat().map(k=>`<option value="${k}">${k} · ${CAM[k]}</option>`).join('')+'<optgroup label="Mixes well with">'+KEYS.flat().map(k=>`<option value="~${k}">Mixes with ${k} · ${CAM[k]}</option>`).join('')+'</optgroup>';$('fk').value=F.k;
@@ -247,10 +256,10 @@ function draw(){dup=null;store.set('fil',F);
 let dq,lastI=0;const soon=()=>{clearTimeout(dq);dq=setTimeout(draw,60)};
 const by=id=>lib.t.find(t=>t.id===id);
 
-function panel(){const t=by(sel),p=$('pan');p.hidden=!t;if(!t)return;const g=genre(t),ac=artC(t),b=bpm(t),s=SE[t.id],dis=tgOk&&acOk?'':'disabled';
+function panel(){const t=by(sel),p=$('pan');p.hidden=!t;setP();if(!t)return;const g=genre(t),ac=artC(t),b=bpm(t),s=SE[t.id],dis=tgOk&&acOk?'':'disabled';
  const ky=key(t),near=b.v?lib.t.filter(x=>x.id!==t.id&&fam(x)===fam(t)&&x.a[0]?.id!==t.a[0]?.id&&bpm(x).v&&Math.abs(bpm(x).v-b.v)<=b.v*.03).sort((x,y)=>fits(ky,key(y))-fits(ky,key(x))||(genre(y).v===g.v)-(genre(x).v===g.v)||Math.abs(bpm(x).v-b.v)-Math.abs(bpm(y).v-b.v)).slice(0,6):[];
  const m=Math.floor(t.ms/60000),sc=String(Math.floor(t.ms/1000)%60).padStart(2,'0');
- p.innerHTML=`<div class="act" style="margin-top:0"><button class="b" id="x">Close</button><a class="b" style="display:inline-flex;align-items:center;text-decoration:none" href="https://open.spotify.com/track/${esc(t.id)}" target="_blank" rel="noopener">Open in Spotify</a><button class="b" id="ph" aria-pressed="${hot(t)}" ${dis}>${FL}Popular</button><button class="b" id="hd" ${dis}>${TG[t.id]?.hide?'Bring back':'Hide song'}</button></div>
+ p.innerHTML=`<div class="act" style="margin-top:0"><button class="b" id="x">Close</button><a class="b" style="display:inline-flex;align-items:center;text-decoration:none" href="https://open.spotify.com/track/${esc(t.id)}" target="_blank" rel="noopener">Open in Spotify</a><button class="b" id="ph" aria-pressed="${hot(t)}" ${dis}>${FL}Popular</button><button class="b" id="hd" ${dis}>${TG[t.id]?.hide?'Bring back':'Hide song'}</button><button class="b" id="as" aria-pressed="${inSet(t.id)}">${inSet(t.id)?'In set list':'Add to set list'}</button></div>
  <h2>${esc(t.n)}</h2><p>${esc(t.a.map(a=>a.n).join(', '))}<br>${esc(t.al)} · ${m}:${sc}</p>
  <div class="two"><div><label for="eb">Dance BPM</label><input id="eb" type="number" inputmode="numeric" min="40" max="260" value="${b.v||''}" placeholder="–" ${dis}></div>
  <div><label for="ek">Key</label><select id="ek" ${dis}><option value="">Not set</option>${KEYS.map(p=>p.map(k=>`<option value="${k}" ${k===ky?'selected':''}>${k} · ${CAM[k]}</option>`).join('')).join('')}</select></div></div>
@@ -267,6 +276,53 @@ function panel(){const t=by(sel),p=$('pan');p.hidden=!t;if(!t)return;const g=gen
  ${(x=>x.length?`<p>Suggested sound: <i>${esc(x.map(sndN).join(', '))}</i>. If you agree, add the song to that playlist in Spotify and sync.</p>`:'')(sounds().filter(p=>sugg(t,p)))}
  <p>In: ${esc(plOf(t).map(p=>p.name).join(', '))}</p>
  ${near.length?`<h3>Close in tempo</h3><div class="mix">${near.map(x=>`<button data-go="${esc(x.id)}"><span>${esc(x.n)}<br><small style="color:var(--dim)">${esc(x.a[0]?.n)}</small></span><b>${bpm(x).v}${key(x)?' · '+key(x):''}${fits(ky,key(x))?'<br><small style="color:var(--rose)">keys fit</small>':''}</b></button>`).join('')}</div>`:''}`}
+// Set lists: one saved record per set, config/set_<id> = {name, ids:[...], at, gone?}. Unsent changes wait in this browser.
+const JUMP=10;let SL={},cs=store.get('cs',''),SO=store.get('so',false),SD=store.get('sd',{}),lastRm=null,sT;
+const live=()=>Object.keys(SL).filter(k=>!SL[k].gone).sort((a,b)=>SL[b].at-SL[a].at),cur=()=>SL[cs]&&!SL[cs].gone?SL[cs]:null;
+const inSet=id=>!!cur()?.ids.includes(id);
+const addB=t=>{const i=inSet(t.id);return`<button class="add" data-add="${esc(t.id)}" aria-pressed="${i}" aria-label="${i?'Remove from':'Add to'} set list: ${esc(t.n)}" title="${i?'In your set list. Click to remove':'Add to set list'}">${i?'✓':'+'}</button>`};
+const mark=()=>document.querySelectorAll('#rows .add').forEach(b=>{const t=by(b.dataset.add);if(t&&(b.getAttribute('aria-pressed')==='true')!==inSet(t.id)){const h=document.activeElement===b;b.insertAdjacentHTML('afterend',addB(t));const n=b.nextSibling;b.remove();if(h)n.focus()}});
+function putSet(k){SD[k]=SL[k];store.set('sd',SD);clearTimeout(sT);sT=setTimeout(sendSets,500);setP();mark()}
+let sending=false;async function sendSets(){if(!db||!plOk||sending)return;sending=true;try{for(const k of Object.keys(SD)){const v=SD[k];await db.doc('config/'+k).set(v);if(SD[k]===v)delete SD[k];store.set('sd',SD)}}catch(e){say('Your set list is kept on this device and will save when you are back online.',1)}sending=false;if(Object.keys(SD).length&&navigator.onLine){clearTimeout(sT);sT=setTimeout(sendSets,15000)}}
+addEventListener('online',sendSets);
+const useSet=k=>{cs=k;lastRm=null;store.set('cs',k)};
+function newSet(){const d=new Date().toLocaleDateString([],{month:'short',day:'numeric'}),nm=live().map(k=>SL[k].name);let n='Set '+d,i=2;while(nm.includes(n))n='Set '+d+' ('+i++ +')';const k='set_'+Date.now().toString(36);SL[k]={name:n,ids:[],at:Date.now()};useSet(k);return k}
+const edit=p=>{SL[cs]={...SL[cs],...p};putSet(cs)};
+function toggle(id){if(!plOk){say('Your set lists have not loaded yet. Try again in a moment.',1);return}if(!cur())newSet();const c=cur(),i=c.ids.indexOf(id),t=by(id);if(i<0){lastRm=null;edit({ids:[...c.ids,id]});say('Added to '+c.name+': '+(t?.n||'song'))}else drop(i)}
+function drop(i){const c=cur(),id=c.ids[i];lastRm={k:cs,id,i};edit({ids:c.ids.filter((_,j)=>j!==i)});say('Removed from '+c.name+': '+(by(id)?.n||'song'))}
+const move=(i,j)=>{const l=[...cur().ids];if(j<0||j>=l.length)return;l.splice(j,0,l.splice(i,1)[0]);edit({ids:l})};
+// What to warn about between two songs. Keys are often guesses, so a key clash is worded softly.
+function jump(a,b){const o=[];if(!a||!b)return o;if(fam(a)!==fam(b))return['Switch to '+fam(b)];const x=bpm(a).v,y=bpm(b).v,k=key(a),l=key(b);if(x&&y&&Math.abs(y-x)>JUMP)o.push('<b>'+(y>x?'Up ':'Down ')+Math.abs(y-x)+' BPM</b>');if(k&&l&&!fits(k,l))o.push('Keys may clash');return o}
+const next=()=>{const c=cur(),l=c&&by(c.ids[c.ids.length-1]),v=l&&bpm(l).v;if(!v)return[];const ky=key(l),pl=t=>SE[t.id]?.p||0;return lib.t.filter(t=>!c.ids.includes(t.id)&&!TG[t.id]?.hide&&fam(t)===fam(l)&&t.a[0]?.id!==l.a[0]?.id&&bpm(t).v&&Math.abs(bpm(t).v-v)<=5).sort((x,y)=>fits(ky,key(y))-fits(ky,key(x))||hot(y)-hot(x)||pl(y)-pl(x)||Math.abs(bpm(x).v-v)-Math.abs(bpm(y).v-v)).slice(0,5)};
+const hm=ms=>{const m=Math.round(ms/60000);return m<60?m+' min':Math.floor(m/60)+' h '+m%60+' min'};
+const info=t=>`<button class="so" data-op="${esc(t.id)}"><b>${esc(t.n)}</b><small>${esc(t.a.map(a=>a.n).join(', '))}</small></button><span class="sv">${bpm(t).v||'–'}<small>${esc(key(t))||'&nbsp;'}</small></span>`;
+function setP(){const p=$('sp'),c=cur(),n=c?c.ids.length:0;$('slb').textContent='Set list'+(n?' ('+n+')':'');$('slb').setAttribute('aria-pressed',SO);p.hidden=!SO||!!by(sel);if(p.hidden||dg)return;
+ const f=document.activeElement,fk=p.contains(f)?f.id||f.dataset.k:'',top=p.scrollTop,L=live();
+ const ts=c?c.ids.map(by):[],js=ts.map((t,i)=>i?jump(ts[i-1],t):[]),nb=ts.filter(t=>t&&!bpm(t).v).length,bj=js.filter(j=>/BPM/.test(j[0])).length,ow=ts.filter(t=>t&&!TG[t.id]?.owned).length,nx=next();
+ p.innerHTML=`<div class="act" style="margin-top:0"><button class="b" id="sc">Close</button><button class="b" id="sw">New set</button>${n?'<button class="b" id="sy">Copy as text</button>':''}${c?'<button class="b" id="sd">Delete set</button>':''}${lastRm?.k===cs||lastRm?.set?'<button class="b go" id="su">Undo</button>':''}</div>
+ ${L.length>1?`<label for="ss">Open a set</label><select id="ss">${c?'':'<option value="">Choose a set</option>'}${L.map(k=>`<option value="${k}" ${k===cs?'selected':''}>${esc(SL[k].name)} (${SL[k].ids.length})</option>`).join('')}</select>`:''}
+ ${c?`<label for="sm">Set name</label><input id="sm" value="${esc(c.name)}" maxlength="60" class="nl">`:''}
+ ${n?`<p style="margin:12px 0 0"><b style="color:var(--ink)">${n} song${n>1?'s':''}, ${hm(ts.reduce((a,t)=>a+(t?.ms||0),0))}</b> at full length.${bj?` ${bj} big BPM jump${bj>1?'s':''}.`:''}${nb?` ${nb} without BPM.`:''}${ow?` ${ow} not marked as owned.`:''}</p>
+ <ol id="sol">${c.ids.map((id,i)=>{const t=ts[i];return`<li data-id="${esc(id)}">${js[i].length?`<div class="jp">${js[i].join(' · ')}</div>`:''}<div class="sr"><button class="gr" data-k="g${esc(id)}" data-i="${i}" aria-label="Position ${i+1}. Drag, or press the up and down arrows, to move ${esc(t?.n||'song')}">${i+1}</button>${t?info(t):'<span class="so"><b>Not in your library now</b><small>Its playlist may have changed</small></span><span></span>'}<button class="rm" data-rm="${i}" aria-label="Remove ${esc(t?.n||'song')}">×</button></div></li>`}).join('')}</ol>
+ ${nx.length?`<h3>Fits next</h3><p style="margin:0 0 6px">Within 5 BPM of your last song, matching keys first.</p><div class="fx">${nx.map(t=>`<div class="sr">${info(t)}${addB(t)}</div>`).join('')}</div>`:by(c.ids[n-1])&&!bpm(by(c.ids[n-1])).v?'<h3>Fits next</h3><p>Your last song has no BPM yet. Open it and tap the tempo to get ideas.</p>':''}`
+ :`<h2 style="margin-top:16px">${c?'This set is empty':'Build a set list'}</h2><p>Press + beside any song to add it here. Then drag the numbers to change the order.</p>`}`;
+ p.scrollTop=top;if(fk){const e=[...p.querySelectorAll('[id],[data-k]')].find(e=>(e.id||e.dataset.k)===fk);e?.focus({preventScroll:true})}}
+let dg=null;
+$('slb').onclick=()=>{if(by(sel)){flush();sel=null;SO=true;document.querySelectorAll('.t.on').forEach(e=>e.classList.remove('on'))}else SO=!SO;store.set('so',SO);panel()};
+$('sp').addEventListener('click',async e=>{const id=e.target.id,op=e.target.closest('[data-op]'),rm=e.target.closest('.rm'),ad=e.target.closest('.add');if(op)return pick(op.dataset.op,1);if(ad)return toggle(ad.dataset.add);if(rm)return drop(+rm.dataset.rm);
+ if(id==='sc'){SO=false;store.set('so',SO);setP();$('slb').focus()}
+ if(id==='sw'){if(!plOk)return say('Your set lists have not loaded yet. Try again in a moment.',1);putSet(newSet());$('sm')?.select()}
+ if(id==='sd'){const k=cs,nm=SL[k].name;SL[k]={...SL[k],gone:true};useSet(live()[0]||'');lastRm={set:k};putSet(k);say('Deleted '+nm+'. Press Undo to bring it back.')}
+ if(id==='su'&&lastRm){const l=lastRm;lastRm=null;if(l.set){SL[l.set]={...SL[l.set],gone:false};useSet(l.set);putSet(l.set)}else{const a=[...cur().ids];a.splice(l.i,0,l.id);edit({ids:a})}say('Undone.')}
+ if(id==='sy'){const c=cur(),x=c.name+'\n\n'+c.ids.map((i,n)=>{const t=by(i);return t?(n+1)+'. '+t.n+' - '+t.a.map(a=>a.n).join(', ')+(bpm(t).v?' ('+bpm(t).v+' BPM'+(key(t)?', '+key(t):'')+')':''):null}).filter(Boolean).join('\n');try{await navigator.clipboard.writeText(x);say('Copied. Paste it into Notes, a message or an email.')}catch{say('Your browser blocked copying.',1)}}});
+$('sp').addEventListener('change',e=>{if(e.target.id==='ss'&&e.target.value){useSet(e.target.value);setP();mark()}if(e.target.id==='sm')edit({name:e.target.value.trim()||'Untitled set'})});
+$('sp').addEventListener('keydown',e=>{const g=e.target.closest('.gr');if(g&&(e.key==='ArrowUp'||e.key==='ArrowDown')){e.preventDefault();e.stopPropagation();move(+g.dataset.i,+g.dataset.i+(e.key==='ArrowUp'?-1:1))}});
+$('sp').addEventListener('pointerdown',e=>{const g=e.target.closest('.gr');if(!g||e.button)return;dg={li:g.closest('li'),y:e.clientY,on:false,p:e.pointerId};g.setPointerCapture(e.pointerId)});
+$('sp').addEventListener('pointermove',e=>{if(!dg||e.pointerId!==dg.p)return;if(!dg.on){if(Math.abs(e.clientY-dg.y)<5)return;dg.on=true;dg.li.classList.add('dr')}
+ const box=$('sp').getBoundingClientRect();if(e.clientY<box.top+50)$('sp').scrollTop-=12;if(e.clientY>box.bottom-50)$('sp').scrollTop+=12;
+ const o=[...$('sol').children].filter(l=>l!==dg.li).find(l=>{const b=l.getBoundingClientRect();return e.clientY<b.top+b.height/2});if((o||null)!==dg.li.nextSibling){$('sol').insertBefore(dg.li,o||null);const g=dg.li.querySelector('.gr');if(!g.hasPointerCapture(dg.p))try{g.setPointerCapture(dg.p)}catch{}}});
+const dropG=e=>{if(!dg||e.pointerId!==dg.p)return;const d=dg,ok=e.type==='pointerup'&&d.on;const l=ok&&[...$('sol').children].map(x=>x.dataset.id);dg=null;if(ok)edit({ids:l});else if(d.on)setP()};
+addEventListener('pointerup',dropG);addEventListener('pointercancel',dropG);
 function pick(id,scroll){flush();sel=id;lastI=Math.max(0,shown.findIndex(t=>t.id===id));panel();$('pan').scrollTop=0;document.querySelectorAll('.t').forEach(e=>{const on=e.dataset.id===id;e.classList.toggle('on',on);if(on&&scroll)e.scrollIntoView({block:'nearest'})})}
 
 const chain={};
@@ -290,6 +346,7 @@ $('pan').addEventListener('click',e=>{const t=by(sel),go=e.target.closest('[data
  if(id==='mp')return match(t);
  if(id==='tap')tap(t);
  if(id==='hd'){const h=!TG[t.id]?.hide;save('tags',t.id,{hide:h});chain['tags/'+t.id]?.then(()=>TG[t.id]?.hide===h&&say(h?t.n+' is hidden. To bring it back, open Filters, Playlist, Hidden songs.':t.n+' is back.'));panel()}
+ if(id==='as'){toggle(t.id);panel();return}
  if(id==='x'){flush();sel=null;panel();draw()}
  if(id==='hf'||id==='db'){const b=bpm(t).v;if(b){save('tags',t.id,{bpm:Math.round(id==='hf'?b/2:b*2)});panel()}}
  if(id==='un'&&last){const l=last;last=null;const S=l.col==='tags'?TG:AC,clear={};for(const k in S[l.id])clear[k]=null;save(l.col,l.id,{...clear,...l.prev},1);panel()}
@@ -302,7 +359,7 @@ const setHot=t=>{save('tags',t.id,{hot:!hot(t)});const p=$('ph');if(p&&sel===t.i
 const match=t=>{if(!bpm(t).v){pick(t.id,1);$('eb')?.focus();say('Add a BPM for '+t.n+', or use Tap tempo, then press BPM Match.');return}
  if(F.m===t.id)F.m='';else{F={f:'all',q:'',g:'',c:'',p:'',k:'',a:'',i:[],ia:false,sg:F.sg,m:t.id,so:F.so,h:false,r:false,b:false,s:false,lo:0,hi:0};$('q').value='';$('fa').value=''}limit=120;draw();$('list').scrollTop=0;
  if(F.m){const no=lib.t.filter(x=>!bpm(x).v).length;say((shown.length-1)+(shown.length===2?' song':' songs')+' within 5 BPM of '+t.n+' ('+bpm(t).v+').'+(no?' '+no+' songs have no BPM yet, so they can’t be matched.':''))}};
-$('rows').addEventListener('click',e=>{const mt=e.target.closest('.mt');if(mt)return match(by(mt.dataset.mt));const f=e.target.closest('.f');if(f){const t=by(f.dataset.hot);setHot(t);f.setAttribute('aria-pressed',hot(t));f.classList.remove('sg');return}const r=e.target.closest('.t');if(r)pick(r.dataset.id)});
+$('rows').addEventListener('click',e=>{const ad=e.target.closest('.add');if(ad)return toggle(ad.dataset.add);const mt=e.target.closest('.mt');if(mt)return match(by(mt.dataset.mt));const f=e.target.closest('.f');if(f){const t=by(f.dataset.hot);setHot(t);f.setAttribute('aria-pressed',hot(t));f.classList.remove('sg');return}const r=e.target.closest('.t');if(r)pick(r.dataset.id)});
 $('more').onclick=()=>{limit+=200;draw()};
 $('tempo').onclick=e=>{const b=e.target.closest('button');if(!b)return;const lo=+b.dataset.lo,hi=+b.dataset.hi;if(F.lo===lo&&F.hi===hi)F.lo=F.hi=0;else{F.lo=lo;F.hi=hi}limit=120;draw()};
 for(const id of['lo','hi'])$(id).oninput=()=>{let a=+$('lo').value,b=+$('hi').value;if(b-a<5){if(id==='lo')a=b-5;else b=a+5;if(a<75){a=75;b=80}if(b>225){b=225;a=220}}
@@ -367,6 +424,7 @@ const icon=()=>{const c=document.createElement('canvas');c.width=c.height=256;co
  const dead=e=>{clearTimeout(slow);say('Saved data is unavailable: '+e.message,1)};
  db.doc('config/playlists').onSnapshot(s=>{if(s.exists){PL=s.data().list.map(x=>({...x}));SKIP=s.data().skip||[]}if(!s.metadata.fromCache){plOk=true;clearTimeout(slow);if(!tried){tried=true;if(!PL.length)say('Add your playlists under Sources to begin.');else if(Date.now()-lib.at>432e5)sync();else fresh()}}if(!busy)soon()},dead);
  db.doc('serato/data').onSnapshot(s=>{if(s.exists){SE=s.data().rows||{};seAt=s.data().imported}soon()},dead);
+ db.collection('config').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.id.startsWith('set_'))o[d.id]=d.data()});SL={...o,...SD};if(!s.metadata.fromCache){if(!cur())cs=live()[0]||'';if(Object.keys(SD).length)sendSets()}setP();mark()},dead);
  db.doc('config/classics').onSnapshot(s=>{if(s.exists){CL=s.data().list||[];for(const k in clc)delete clc[k];soon()}},dead);
  db.doc('config/tempo').onSnapshot(s=>{if(s.exists){EX=s.data().rows||{};soon()}},dead);
  const col=(n,set)=>db.collection(n).onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());set(o,!s.metadata.fromCache);soon()},dead);

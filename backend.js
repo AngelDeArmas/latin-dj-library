@@ -89,7 +89,7 @@ addEventListener('DOMContentLoaded', async () => {
   sb = supabase.createClient(C.supabaseUrl, C.supabaseKey, { auth: { flowType: 'implicit' } });
   const label = () => el('spc').textContent = ls.get('sp') ? 'Reconnect Spotify' : 'Connect Spotify'; label();
   el('spc').onclick = connect;
-  el('out').onclick = async () => { await sb.auth.signOut(); ['sp', 'docs', 'lib', 'fil'].forEach(ls.del); location.reload() };
+  el('out').onclick = async () => { await sb.auth.signOut(); ['sp', 'docs', 'lib', 'fil', 'sd', 'cs', 'so'].forEach(ls.del); location.reload() };
   el('lf').onsubmit = async e => { e.preventDefault(); el('lb').disabled = true; const { error } = await sb.auth.signInWithOtp({ email: el('lem').value.trim(), options: { emailRedirectTo: home } }); el('lb').disabled = false; note(error ? 'Could not send the link: ' + error.message : 'Check your email and open the link on this device.') };
   el('bk').onchange = async e => { try { const d = JSON.parse(await e.target.files[0].text()), rows = Object.entries(d); for (let i = 0; i < rows.length; i += 200) await put(rows.slice(i, i + 200)); el('bkm').textContent = 'Backup loaded.'; setTimeout(() => location.reload(), 900) } catch (x) { el('bkm').textContent = 'Could not load that file: ' + x.message } };
   el('ex').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(Object.fromEntries(cache))], { type: 'application/json' })); a.download = 'latin-dj-backup.json'; a.click() };
