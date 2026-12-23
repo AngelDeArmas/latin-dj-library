@@ -132,5 +132,11 @@ addEventListener('DOMContentLoaded', async () => {
   if (ls.get('docs') && Object.keys(localStorage).some(k => /^sb-.*-auth-token$/.test(k))) start();
   const { data } = await sb.auth.getSession(); if (data.session) { sess = data.session; start() } else if (!started) el('login').hidden = false;
 });
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js');
+  // Move to a new version straight away, unless that would interrupt something being typed or edited.
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data !== 'new-version') return; const n = +sessionStorage.getItem('nv') || 0; if (Date.now() - n < 60000) return;
+    const typing = [...document.querySelectorAll('#login input,#pwn,#q')].some(i => i.value) || document.querySelector('dialog[open]') || /TEXTAREA/.test(document.activeElement?.tagName) || !document.querySelector('#pan').hidden;
+    if (typing) { const m = el('msg'); m.textContent = 'A new version is ready. Reopen the app to get it.'; m.className = 'up' } else { sessionStorage.setItem('nv', Date.now()); location.reload() } });
+}
 })();
