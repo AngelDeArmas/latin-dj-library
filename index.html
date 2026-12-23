@@ -68,7 +68,7 @@ h1{font-size:clamp(24px,3.4vw,34px);font-stretch:85%;font-weight:750;line-height
   <button class="b" id="ft" aria-expanded="false" aria-controls="fpan">Filters</button></div>
  <div class="row2" id="tog">
   <button class="b" data-f="all">All</button><button class="b" data-f="salsa">Salsa</button><button class="b" data-f="bachata">Bachata</button>
-  <button class="b" id="fh" aria-pressed="false">Popular</button><button class="b" id="fr" aria-pressed="false">Needs review</button><button class="b" id="fs" aria-pressed="false">In Serato</button>
+  <button class="b" id="fh" aria-pressed="false">Popular</button><button class="b" id="fr" aria-pressed="false">Needs review</button><button class="b" id="fb" aria-pressed="false">Needs BPM</button><button class="b" id="fs" aria-pressed="false">In Serato</button>
   <button class="b" id="clr" hidden>Clear filters</button><span id="count"></span></div>
  <div id="chips" hidden></div>
  <div id="tempo" role="group" aria-label="Songs by dance BPM"></div>
@@ -87,7 +87,7 @@ main{flex:1;display:flex;min-height:0;border-top:1px solid var(--line)}
 #list{flex:1;overflow-y:auto}
 .t{display:grid;grid-template-columns:minmax(0,1fr) 180px 140px 58px 60px;gap:14px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:9px 20px 9px 2px;min-height:58px}
 .t .n small{font-size:12px;font-weight:500;font-stretch:100%;line-height:1}.mt{flex:none;align-self:center;width:104px;margin-right:16px;min-height:44px;border:1px solid var(--brass);border-radius:8px;background:none;color:var(--brass);font-size:14px;font-weight:650;padding:2px 6px}.mt:hover,.mt[aria-pressed=true]{background:var(--brass);color:var(--on)}.mt[title^=No]{border-color:var(--line);color:var(--dim);font-weight:500}.mt[title^=No]:hover{background:var(--up)}
-.r:has(>.on){background:#35260f}.r{display:flex;border-bottom:1px solid #2a1f13}.f{flex:none;width:52px;border:0;background:none;padding:0;display:grid;place-items:center}.f path,#fh path{fill:none;stroke:#7a6344;stroke-width:1.600;stroke-linejoin:round}.f:hover path{stroke:var(--brass)}.f[aria-pressed=true] path{fill:#f2743a;stroke:#f2743a}
+.r:has(>.on){background:#35260f}.r{display:flex;border-bottom:1px solid #2a1f13}.f{flex:none;width:52px;border:0;background:none;padding:0;display:grid;place-items:center}.f path,#fh path{fill:none;stroke:#7a6344;stroke-width:1.600;stroke-linejoin:round}.f:hover path{stroke:var(--brass)}.f.sg path{stroke:#f2743a;stroke-dasharray:2.500 2}.f[aria-pressed=true] path{fill:#f2743a;stroke:#f2743a}
 #fh svg,#ph svg{width:18px;height:18px;vertical-align:-3px;margin-right:6px}#fh path,#ph path{fill:#f2743a;stroke:none}#fh[aria-pressed=true] path,#ph[aria-pressed=true] path{fill:var(--on)}
 .t:hover{background:var(--up)}.t.on{background:#35260f}
 .t b{display:block;font-weight:620;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -157,7 +157,7 @@ const fits=(a,b)=>{const x=CAM[a],y=CAM[b];if(!x||!y)return false;const n=parseI
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 
 let lib=store.get('lib',{t:[],at:0,hid:0}),PL=[],SKIP=[],plOk=false,SE={},seAt='',TG={},AC={},tgOk=false,acOk=false,db=null,mcp=null,sel=null,limit=120,last=null,busy=false,shown=[],artSrc=null,EX={};
-let F=Object.assign({f:'all',q:'',g:'',c:'',p:'',so:'name',k:'',i:[],ia:false,sg:false,m:'',a:'',h:false,r:false,s:false,lo:0,hi:0},store.get('fil',{}));
+let F=Object.assign({f:'all',q:'',g:'',c:'',p:'',so:'name',k:'',i:[],ia:false,sg:false,m:'',a:'',h:false,r:false,b:false,s:false,lo:0,hi:0},store.get('fil',{}));
 const say=(m,bad)=>{$('msg').textContent=m;$('msg').className=bad?'bad':''};
 
 const RX=[[/not salsa/,'Not salsa'],[/cha ?cha/,'Cha cha chá'],[/latin jazz/,'Latin jazz'],[/pachanga/,'Pachanga'],[/salsa dura/,'Salsa dura'],[/roma\w*tic/,'Salsa romántica'],[/\btimba\b/,'Timba'],[/\bgua?n?gu\w*nco/,'Guaguancó'],[/\bmambo\b/,'Mambo'],[/\bson\b/,'Son']];
@@ -171,7 +171,8 @@ const NW=[[/\bpiano\b|\bkeyboard\b/,'piano'],[/\btrumpet/,'trumpet'],[/\btrombon
 const nc={};const noteW=t=>{const x=(SE[t.id]?.n||'')+' '+(TG[t.id]?.note||'');return nc[x]??=NW.filter(([w])=>w.test(norm(x))).map(w=>w[1])};
 const sugg=(t,p)=>{if(t.p.includes(p.uri))return false;const n=norm(sndN(p));return noteW(t).some(w=>w==='sax'?n==='sax':n.includes(w))||PL.some(q=>q.sug&&norm(q.sug)===n&&t.p.includes(q.uri))};
 const hasS=(t,u)=>t.p.includes(u)||(F.sg&&sugg(t,PL.find(p=>p.uri===u)||{name:'',uri:''}));
-const fam=t=>plOf(t).some(p=>p.fam==='bachata')?'bachata':'salsa';
+// A mixed playlist such as Shazams carries pick:{songId:'s'|'b'|1|0}: salsa, bachata, already sorted elsewhere, or leave out.
+const fam=t=>plOf(t).some(p=>p.fam==='bachata'||p.pick?.[t.id]==='b')||t.fm==='b'?'bachata':'salsa';
 function genre(t){const g=TG[t.id]?.genre;if(g)return{v:g,ok:1,src:'Confirmed by you'};
  const n=norm(SE[t.id]?.n),m=n&&RX.find(r=>r[0].test(n));if(m)return{v:m[1],src:'From your Serato note'};
  const p=plOf(t).find(p=>p.genre);if(p)return{v:p.genre,src:'From your playlist “'+p.name+'”'};
@@ -181,14 +182,20 @@ function artC(t){for(const a of t.a){if(AC[a.id]?.country)return{v:AC[a.id].coun
 const songC=t=>TG[t.id]?.song||'';
 // Popular: your own click wins; otherwise a Serato note such as "UNIVERSAL" lights the flame.
 const hot=t=>TG[t.id]?.hot??/\bun\w{0,3}versal\b|widely known|well known song/.test(norm(SE[t.id]?.n));
+// Widely known songs from a general list of [title, artist] pairs. Only a suggestion until you click the flame.
+let CL=[];const cln=s=>norm(String(s||'').replace(/\s*\(.*?\)|\s-\s.*$/g,'')).replace(/[^a-z0-9]+/g,' ').trim(),clc={};
+const maybe=t=>TG[t.id]?.hot===undefined&&!hot(t)&&(clc[t.id]??=CL.some(([n,a])=>cln(t.n)===n&&t.a.some(x=>cln(x.n).includes(a))));
 const FL='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12.6 2c.5 3.6-1.2 5.300-2.900 7.200C8 11 6 13 6 16a6.500 6.500 0 0 0 13 0c0-3.400-1.900-5.600-3.300-7.600-.2 1.500-.8 2.500-1.800 3.200.4-3.500.4-6.900-1.300-9.600z"/></svg>';
-const flame=t=>{const h=hot(t);return`<button class="f" data-hot="${esc(t.id)}" aria-pressed="${h}" aria-label="Popular: ${esc(t.n)}" title="${h?'Popular. Click to remove':'Mark as popular'}">${FL}</button>`};
+const flame=t=>{const h=hot(t),m=maybe(t);return`<button class="f${m?' sg':''}" data-hot="${esc(t.id)}" aria-pressed="${h}" aria-label="Popular: ${esc(t.n)}" title="${h?'Popular. Click to remove':m?'Widely known. Click to confirm it as popular':'Mark as popular'}">${FL}</button>`};
 // EX holds BPM and key from an old Spotify export: {songId:[bpm,key]}. Used only where you and Serato have nothing.
 const keyS=t=>TG[t.id]?.key?{v:TG[t.id].key,ok:1,src:'Set by you'}:EX[t.id]?.[1]?{v:EX[t.id][1],src:'Spotify’s guess from your old export. Pick a key to correct it.'}:{v:'',src:'Not set yet'};
 const key=t=>keyS(t).v;
 const country=t=>songC(t)||artC(t).v;
+// Another copy of the same recording (same title and artist, length within 3 seconds) can lend its BPM.
+let dup=null;const dkc={},dk=t=>dkc[t.id]??=norm(t.n.replace(/\s-\s[^-]*remaster[^-]*$/i,''))+'|'+(t.a[0]?.id||'');
+const twin=t=>{if(!dup){dup={};lib.t.forEach(x=>{if(TG[x.id]?.bpm||SE[x.id]?.b||EX[x.id]?.[0])(dup[dk(x)]??=[]).push(x)})}return dup[dk(t)]?.find(x=>x.id!==t.id&&x.ms&&Math.abs(x.ms-t.ms)<=3000)};
 function bpm(t){const m=TG[t.id]?.bpm;if(m)return{v:m,src:'Set by you'};
- const s=SE[t.id]?.b,x=EX[t.id]?.[0],r=s||x||t.b;if(!r)return{v:0,src:'No BPM found'};
+ const s=SE[t.id]?.b,x=EX[t.id]?.[0],r=s||x||t.b;if(!r){const w=twin(t);return w?{v:bpm(w).v,src:'Copied from another copy of this song in your library'}:{v:0,src:'No BPM found'}}
  const w=s?'Serato':x?'Spotify (your old export)':'Spotify',g=norm(genre(t).v);
  if(fam(t)==='salsa'&&r<115&&!/cha cha|bolero|not salsa|boogaloo/.test(g))return{v:Math.round(r*2),src:w+' says '+Math.round(r)+', doubled to salsa count'};
  return{v:Math.round(r),src:'From '+w}}
@@ -197,7 +204,7 @@ const review=t=>!(genre(t).ok&&(artC(t).ok));
 function filt(skip){const q=norm(F.q),ar=norm(F.a),mb=F.m&&by(F.m)?bpm(by(F.m)).v:0;return lib.t.filter(t=>{
  if(mb&&!(bpm(t).v&&Math.abs(bpm(t).v-mb)<=5))return 0;
  if(ar&&!t.a.some(a=>norm(a.n).includes(ar)))return 0;
- if(F.f!=='all'&&fam(t)!==F.f)return 0;if(F.p&&!t.p.includes(F.p))return 0;if(F.i.length&&!F.i[F.ia?'every':'some'](u=>hasS(t,u)))return 0;if(F.s&&!SE[t.id])return 0;if(F.h&&!hot(t))return 0;if(F.r&&!review(t))return 0;
+ if(F.f!=='all'&&fam(t)!==F.f)return 0;if(F.p&&F.p!=='#h'&&!t.p.includes(F.p))return 0;if(F.i.length&&!F.i[F.ia?'every':'some'](u=>hasS(t,u)))return 0;if(F.s&&!SE[t.id])return 0;if(F.h&&!hot(t)&&!maybe(t))return 0;if(F.b&&bpm(t).v)return 0;if(!!TG[t.id]?.hide!==(F.p==='#h'))return 0;if(F.r&&!review(t))return 0;
  if(F.g&&(F.g==='-'?genre(t).v:genre(t).v!==F.g))return 0;if(F.c&&(F.c==='-'?country(t):country(t)!==F.c))return 0;
  if(F.k&&(F.k==='-'?key(t):F.k[0]==='~'?!fits(F.k.slice(1),key(t)):key(t)!==F.k))return 0;
  if(q&&!norm(t.n+' '+t.a.map(a=>a.n).join(' ')+' '+t.al+' '+(SE[t.id]?.n||'')+' '+(TG[t.id]?.note||'')).includes(q))return 0;
@@ -211,20 +218,20 @@ const rowH=t=>{const g=genre(t),sc=songC(t),ac=artC(t),b=bpm(t),nt=[TG[t.id]?.no
 function slide(){const a=F.hi?Math.max(75,F.lo):75,b=F.hi?Math.min(225,F.hi):225;if(document.activeElement!==$('lo')||+$('lo').value!==a)$('lo').value=a;$('hi').value=b;
  $('lo').style.zIndex=a>150?2:1;$('hi').style.zIndex=1;$('slf').style.left=(a-75)/1.5+'%';$('slf').style.right=(225-b)/1.5+'%';
  $('slo').textContent=!F.hi?'All BPMs':a===75?'Under '+b+' BPM':b===225?a+' BPM and up':a+' to '+(b-1)+' BPM'}
-function draw(){store.set('fil',F);
+function draw(){dup=null;store.set('fil',F);
  const base=filt(1),bins=Array.from({length:30},()=>[0,0]);base.forEach(t=>{const b=bpm(t).v;if(b)bins[Math.max(0,Math.min(29,Math.floor((b-75)/5)))][fam(t)==='bachata'?1:0]++});
  const mx=Math.max(1,...bins.map(x=>x[0]+x[1]));
  $('tempo').innerHTML=bins.map((x,i)=>{const lo=i?75+i*5:1,hi=i===29?999:80+i*5,n=x[0]+x[1],on=!F.hi||(lo>=F.lo&&hi<=F.hi);return`<button data-lo="${lo}" data-hi="${hi}" class="${on?'':'off'}" aria-label="${i?lo:'under 80'}${i===29?' and up':i?' to '+(hi-1):''} BPM, ${n} songs" title="${n} songs"><i class="ba" style="height:${x[1]/mx*100}%"></i><i style="height:${x[0]/mx*100}%"></i></button>`}).join('');
  slide();
- shown=filt().sort(cmp[F.so]||cmp.name);
+ shown=filt().sort(cmp[F.so]||cmp.name);if(F.h)shown.sort((a,b)=>maybe(a)-maybe(b));{const i=shown.findIndex(t=>t.id===sel);if(i>=0)lastI=i}
  const mo=F.m&&by(F.m);if(mo){const v=bpm(mo).v,d=t=>t===mo?-1:Math.abs(bpm(t).v-v);shown.sort((x,y)=>d(x)-d(y))}
  $('rows').innerHTML=shown.slice(0,limit).map(t=>`<div class="r">${flame(t)}<button class="t${t.id===sel?' on':''}" data-id="${esc(t.id)}">${rowH(t)}</button><button class="mt" data-mt="${esc(t.id)}" ${F.m===t.id?'aria-pressed="true"':''} title="${bpm(t).v?'Show songs within 5 BPM':'No BPM yet. Open the song to add it'}">${bpm(t).v?'BPM Match':'Add BPM'}</button></div>`).join('');
  $('more').hidden=shown.length<=limit;$('count').textContent=lib.t.length?shown.length+' of '+lib.t.length+' songs':'';
  opts($('fg'),'All genres',lib.t.map(t=>genre(t).v),F.g);opts($('fc'),'All countries',lib.t.map(country),F.c);
  $('fk').innerHTML='<option value="">All keys</option><option value="-">No key yet</option>'+KEYS.flat().map(k=>`<option value="${k}">${k} · ${CAM[k]}</option>`).join('')+'<optgroup label="Mixes well with">'+KEYS.flat().map(k=>`<option value="~${k}">Mixes with ${k} · ${CAM[k]}</option>`).join('')+'</optgroup>';$('fk').value=F.k;
- $('fp').innerHTML='<option value="">All playlists</option>'+PL.map(p=>`<option value="${esc(p.uri)}">${esc(p.name)}</option>`).join('');$('fp').value=F.p;
+ $('fp').innerHTML='<option value="">All playlists</option>'+PL.map(p=>`<option value="${esc(p.uri)}">${esc(p.name)}</option>`).join('')+(n=>n||F.p==='#h'?`<option value="#h">Hidden songs (${n})</option>`:'')(lib.t.filter(t=>TG[t.id]?.hide).length);$('fp').value=F.p;
  document.querySelectorAll('#tog [data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===F.f));
- $('fr').setAttribute('aria-pressed',F.r);$('fh').setAttribute('aria-pressed',F.h);$('fs').setAttribute('aria-pressed',F.s);$('so').value=F.so;if(document.activeElement!==$('q'))$('q').value=F.q;
+ $('fr').setAttribute('aria-pressed',F.r);$('fh').setAttribute('aria-pressed',F.h);$('fb').setAttribute('aria-pressed',F.b);$('fs').setAttribute('aria-pressed',F.s);$('so').value=F.so;if(document.activeElement!==$('q'))$('q').value=F.q;
  if(document.activeElement!==$('fa'))$('fa').value=F.a;
  if(lib.t!==artSrc){artSrc=lib.t;const c={};lib.t.forEach(t=>t.a.forEach(a=>c[a.n]=(c[a.n]||0)+1));$('da').innerHTML=Object.keys(c).sort((x,y)=>x.localeCompare(y)).map(n=>`<option value="${esc(n)}">${c[n]} song${c[n]>1?'s':''}</option>`).join('')}
  const sl=sounds();if(plOk&&F.i.some(u=>!sl.some(p=>p.uri===u)))F.i=F.i.filter(u=>sl.some(p=>p.uri===u));
@@ -232,22 +239,22 @@ function draw(){store.set('fil',F);
  $('sgb').hidden=!sn;$('sgb').setAttribute('aria-pressed',F.sg);$('sgb').textContent=F.sg?'Suggestions on':'Include suggestions ('+sn+' songs)';
  $('snw').hidden=!sl.length;$('snd').innerHTML=sl.map(p=>`<button data-u="${esc(p.uri)}" aria-pressed="${F.i.includes(p.uri)}">${esc(sndN(p))}<small>${(n=>n+(F.sg&&sc[p.uri]?' + '+sc[p.uri]:''))(lib.t.filter(t=>t.p.includes(p.uri)).length)}</small></button>`).join('');
  $('sna').hidden=F.i.length<2;$('sna').textContent=F.ia?'Songs with all of these':'Songs with any of these';
- const ch=[];if(mo)ch.push(['m','Within 5 BPM of '+mo.n+' ('+bpm(mo).v+')']);if(F.a)ch.push(['a',F.a]);if(F.g)ch.push(['g',F.g==='-'?'No genre':F.g]);if(F.c)ch.push(['c',F.c==='-'?'No country':F.c]);if(F.k)ch.push(['k',F.k==='-'?'No key yet':F.k[0]==='~'?'Mixes with '+F.k.slice(1):'Key '+F.k]);if(F.p)ch.push(['p',PL.find(p=>p.uri===F.p)?.name||'Playlist']);
+ const ch=[];if(mo)ch.push(['m','Within 5 BPM of '+mo.n+' ('+bpm(mo).v+')']);if(F.a)ch.push(['a',F.a]);if(F.g)ch.push(['g',F.g==='-'?'No genre':F.g]);if(F.c)ch.push(['c',F.c==='-'?'No country':F.c]);if(F.k)ch.push(['k',F.k==='-'?'No key yet':F.k[0]==='~'?'Mixes with '+F.k.slice(1):'Key '+F.k]);if(F.p)ch.push(['p',F.p==='#h'?'Hidden songs':PL.find(p=>p.uri===F.p)?.name||'Playlist']);
  F.i.forEach(u=>{const p=PL.find(p=>p.uri===u);if(p)ch.push(['i:'+u,sndN(p)])});
  $('chips').hidden=!ch.length;$('chips').innerHTML=ch.map(([k,v])=>`<button data-x="${k}" aria-label="Remove filter ${esc(v)}">${esc(v)}</button>`).join('');$('ft').textContent='Filters'+(ch.length?' ('+ch.length+')':'');
- $('bx').hidden=!F.hi;$('clr').hidden=!(F.q||F.g||F.c||F.p||F.k||F.a||F.h||F.m||F.i.length||F.r||F.s||F.hi||F.f!=='all');
+ $('bx').hidden=!F.hi;$('clr').hidden=!(F.q||F.g||F.c||F.p||F.k||F.a||F.h||F.b||F.m||F.i.length||F.r||F.s||F.hi||F.f!=='all');
  $('empty').hidden=shown.length>0;$('empty').textContent=lib.t.length?'No songs match these filters. Clear filters to see everything.':busy?'Reading your playlists from Spotify…':'No songs yet. Press Sync Spotify to read your playlists.'}
-let dq;const soon=()=>{clearTimeout(dq);dq=setTimeout(draw,60)};
+let dq,lastI=0;const soon=()=>{clearTimeout(dq);dq=setTimeout(draw,60)};
 const by=id=>lib.t.find(t=>t.id===id);
 
 function panel(){const t=by(sel),p=$('pan');p.hidden=!t;if(!t)return;const g=genre(t),ac=artC(t),b=bpm(t),s=SE[t.id],dis=tgOk&&acOk?'':'disabled';
  const ky=key(t),near=b.v?lib.t.filter(x=>x.id!==t.id&&fam(x)===fam(t)&&x.a[0]?.id!==t.a[0]?.id&&bpm(x).v&&Math.abs(bpm(x).v-b.v)<=b.v*.03).sort((x,y)=>fits(ky,key(y))-fits(ky,key(x))||(genre(y).v===g.v)-(genre(x).v===g.v)||Math.abs(bpm(x).v-b.v)-Math.abs(bpm(y).v-b.v)).slice(0,6):[];
  const m=Math.floor(t.ms/60000),sc=String(Math.floor(t.ms/1000)%60).padStart(2,'0');
- p.innerHTML=`<div class="act" style="margin-top:0"><button class="b" id="x">Close</button><a class="b" style="display:inline-flex;align-items:center;text-decoration:none" href="https://open.spotify.com/track/${esc(t.id)}" target="_blank" rel="noopener">Open in Spotify</a><button class="b" id="ph" aria-pressed="${hot(t)}" ${dis}>${FL}Popular</button></div>
+ p.innerHTML=`<div class="act" style="margin-top:0"><button class="b" id="x">Close</button><a class="b" style="display:inline-flex;align-items:center;text-decoration:none" href="https://open.spotify.com/track/${esc(t.id)}" target="_blank" rel="noopener">Open in Spotify</a><button class="b" id="ph" aria-pressed="${hot(t)}" ${dis}>${FL}Popular</button><button class="b" id="hd" ${dis}>${TG[t.id]?.hide?'Bring back':'Hide song'}</button></div>
  <h2>${esc(t.n)}</h2><p>${esc(t.a.map(a=>a.n).join(', '))}<br>${esc(t.al)} · ${m}:${sc}</p>
  <div class="two"><div><label for="eb">Dance BPM</label><input id="eb" type="number" inputmode="numeric" min="40" max="260" value="${b.v||''}" placeholder="–" ${dis}></div>
  <div><label for="ek">Key</label><select id="ek" ${dis}><option value="">Not set</option>${KEYS.map(p=>p.map(k=>`<option value="${k}" ${k===ky?'selected':''}>${k} · ${CAM[k]}</option>`).join('')).join('')}</select></div></div>
- <div class="act" style="margin:8px 0 0"><button class="b go" id="mp">BPM Match</button><button class="b" id="tap" ${dis}>Tap tempo</button><button class="b" id="hf" ${dis}>Half</button><button class="b" id="db" ${dis}>Double</button></div><div class="src"><span id="bs">${esc(b.src)}</span><br>Key: <span id="ks">${esc(keyS(t).src)}</span></div>
+ <div class="act" style="margin:8px 0 0"><button class="b go" id="mp">BPM Match</button><button class="b" id="tap" ${dis} title="Or press the space bar on the beat">Tap tempo</button><button class="b" id="hf" ${dis}>Half</button><button class="b" id="db" ${dis}>Double</button></div><div class="src"><span id="bs">${esc(b.src)}</span><br>Key: <span id="ks">${esc(keyS(t).src)}</span></div>
  <label for="en" class="nl">Notes</label><textarea id="en" rows="6" placeholder="Energy, solos, breaks, where to mix in or out…" ${dis}>${esc(TG[t.id]?.note||'')}</textarea><div class="src" id="ns">Saves as you type.</div>
  ${s?.n?`<p class="sn"><b>Serato note</b><br>${esc(s.n)}</p>`:''}
  <label for="eg">Genre</label><input id="eg" list="dg" value="${esc(g.v)}" ${dis}><div class="src">${esc(g.src)}</div>
@@ -260,7 +267,7 @@ function panel(){const t=by(sel),p=$('pan');p.hidden=!t;if(!t)return;const g=gen
  ${(x=>x.length?`<p>Suggested sound: <i>${esc(x.map(sndN).join(', '))}</i>. If you agree, add the song to that playlist in Spotify and sync.</p>`:'')(sounds().filter(p=>sugg(t,p)))}
  <p>In: ${esc(plOf(t).map(p=>p.name).join(', '))}</p>
  ${near.length?`<h3>Close in tempo</h3><div class="mix">${near.map(x=>`<button data-go="${esc(x.id)}"><span>${esc(x.n)}<br><small style="color:var(--dim)">${esc(x.a[0]?.n)}</small></span><b>${bpm(x).v}${key(x)?' · '+key(x):''}${fits(ky,key(x))?'<br><small style="color:var(--rose)">keys fit</small>':''}</b></button>`).join('')}</div>`:''}`}
-function pick(id,scroll){flush();sel=id;panel();$('pan').scrollTop=0;document.querySelectorAll('.t').forEach(e=>{const on=e.dataset.id===id;e.classList.toggle('on',on);if(on&&scroll)e.scrollIntoView({block:'nearest'})})}
+function pick(id,scroll){flush();sel=id;lastI=Math.max(0,shown.findIndex(t=>t.id===id));panel();$('pan').scrollTop=0;document.querySelectorAll('.t').forEach(e=>{const on=e.dataset.id===id;e.classList.toggle('on',on);if(on&&scroll)e.scrollIntoView({block:'nearest'})})}
 
 const chain={};
 function save(col,id,patch,noUndo){const S=col==='tags'?TG:AC;if(!db||!(col==='tags'?tgOk:acOk)){say('Your saved tags have not loaded yet, so this change was not kept.',1);return}
@@ -282,6 +289,7 @@ $('pan').addEventListener('click',e=>{const t=by(sel),go=e.target.closest('[data
  if(e.target.closest('#ph'))return setHot(t);
  if(id==='mp')return match(t);
  if(id==='tap')tap(t);
+ if(id==='hd'){const h=!TG[t.id]?.hide;Promise.resolve(save('tags',t.id,{hide:h})).then(()=>TG[t.id]?.hide===h&&say(h?t.n+' is hidden. To bring it back, open Filters, Playlist, Hidden songs.':t.n+' is back.'));panel()}
  if(id==='x'){flush();sel=null;panel();draw()}
  if(id==='hf'||id==='db'){const b=bpm(t).v;if(b){save('tags',t.id,{bpm:Math.round(id==='hf'?b/2:b*2)});panel()}}
  if(id==='un'&&last){const l=last;last=null;const S=l.col==='tags'?TG:AC,clear={};for(const k in S[l.id])clear[k]=null;save(l.col,l.id,{...clear,...l.prev},1);panel()}
@@ -292,9 +300,9 @@ $('pan').addEventListener('click',e=>{const t=by(sel),go=e.target.closest('[data
 
 const setHot=t=>{save('tags',t.id,{hot:!hot(t)});const p=$('ph');if(p&&sel===t.id)p.setAttribute('aria-pressed',hot(t))};
 const match=t=>{if(!bpm(t).v){pick(t.id,1);$('eb')?.focus();say('Add a BPM for '+t.n+', or use Tap tempo, then press BPM Match.');return}
- if(F.m===t.id)F.m='';else{F={f:'all',q:'',g:'',c:'',p:'',k:'',a:'',i:[],ia:false,sg:F.sg,m:t.id,so:F.so,h:false,r:false,s:false,lo:0,hi:0};$('q').value='';$('fa').value=''}limit=120;draw();$('list').scrollTop=0;
+ if(F.m===t.id)F.m='';else{F={f:'all',q:'',g:'',c:'',p:'',k:'',a:'',i:[],ia:false,sg:F.sg,m:t.id,so:F.so,h:false,r:false,b:false,s:false,lo:0,hi:0};$('q').value='';$('fa').value=''}limit=120;draw();$('list').scrollTop=0;
  if(F.m){const no=lib.t.filter(x=>!bpm(x).v).length;say((shown.length-1)+(shown.length===2?' song':' songs')+' within 5 BPM of '+t.n+' ('+bpm(t).v+').'+(no?' '+no+' songs have no BPM yet, so they can’t be matched.':''))}};
-$('rows').addEventListener('click',e=>{const mt=e.target.closest('.mt');if(mt)return match(by(mt.dataset.mt));const f=e.target.closest('.f');if(f){const t=by(f.dataset.hot);setHot(t);f.setAttribute('aria-pressed',hot(t));return}const r=e.target.closest('.t');if(r)pick(r.dataset.id)});
+$('rows').addEventListener('click',e=>{const mt=e.target.closest('.mt');if(mt)return match(by(mt.dataset.mt));const f=e.target.closest('.f');if(f){const t=by(f.dataset.hot);setHot(t);f.setAttribute('aria-pressed',hot(t));f.classList.remove('sg');return}const r=e.target.closest('.t');if(r)pick(r.dataset.id)});
 $('more').onclick=()=>{limit+=200;draw()};
 $('tempo').onclick=e=>{const b=e.target.closest('button');if(!b)return;const lo=+b.dataset.lo,hi=+b.dataset.hi;if(F.lo===lo&&F.hi===hi)F.lo=F.hi=0;else{F.lo=lo;F.hi=hi}limit=120;draw()};
 for(const id of['lo','hi'])$(id).oninput=()=>{let a=+$('lo').value,b=+$('hi').value;if(b-a<5){if(id==='lo')a=b-5;else b=a+5;if(a<75){a=75;b=80}if(b>225){b=225;a=220}}
@@ -309,8 +317,9 @@ $('chips').onclick=e=>{const k=e.target.dataset.x;if(!k)return;if(k==='bpm')F.lo
 let at;$('fa').oninput=e=>{clearTimeout(at);at=setTimeout(()=>{F.a=e.target.value.trim();limit=120;draw()},200)};
 let qt;$('q').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{F.q=e.target.value;limit=120;draw()},150)};
 for(const[i,k]of[['fg','g'],['fc','c'],['fk','k'],['fp','p'],['so','so']])$(i).onchange=e=>{F[k]=e.target.value;limit=120;draw()};
-$('tog').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f)F.f=b.dataset.f;else if(b.id==='fh')F.h=!F.h;else if(b.id==='fr')F.r=!F.r;else if(b.id==='fs')F.s=!F.s;else{F={f:'all',q:'',g:'',c:'',p:'',k:'',a:'',i:[],ia:false,sg:F.sg,m:'',so:F.so,h:false,r:false,s:false,lo:0,hi:0};$('q').value='';$('fa').value=''}limit=120;draw()};
-addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||$('set').open)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){const i=shown.findIndex(t=>t.id===sel),n=shown[i+(e.key==='ArrowDown'?1:-1)];if(n){e.preventDefault();pick(n.id,1)}}if(e.key==='/'){e.preventDefault();$('q').focus()}});
+$('tog').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f)F.f=b.dataset.f;else if(b.id==='fh')F.h=!F.h;else if(b.id==='fr')F.r=!F.r;else if(b.id==='fb'){F.b=!F.b;if(F.b)F.so='plays'}else if(b.id==='fs')F.s=!F.s;else{F={f:'all',q:'',g:'',c:'',p:'',k:'',a:'',i:[],ia:false,sg:F.sg,m:'',so:F.so,h:false,r:false,b:false,s:false,lo:0,hi:0};$('q').value='';$('fa').value=''}limit=120;draw()};
+addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||$('set').open)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){const i=shown.findIndex(t=>t.id===sel),n=i<0?shown[Math.max(0,lastI-(e.key==='ArrowUp'))]:shown[i+(e.key==='ArrowDown'?1:-1)];if(n){e.preventDefault();pick(n.id,1)}}if(e.key==='/'){e.preventDefault();$('q').focus()}if(e.key===' '&&sel&&$('tap')&&!$('tap').disabled&&!(e.target.closest?.('button,a')&&e.target.id!=='tap'&&!e.target.closest('.t'))){e.preventDefault();if(!e.repeat)tap(by(sel))}});
+addEventListener('keyup',e=>{if(e.key===' '&&(e.target.id==='tap'||e.target.closest?.('.t')))e.preventDefault()});
 
 const why=e=>({needs_reauth:'Your Spotify sign-in expired. Press Reconnect Spotify under Sources.',server_not_connected:'Spotify is not connected yet. Open Sources and press Connect Spotify.',consent_required:'Allow this page to use Spotify, then sync again.',approval_required:'Allow this page to use Spotify, then sync again.',rate_limited:'Spotify asked us to slow down. Try again in a minute.'}[e?.code]||'Spotify did not answer: '+(e?.message||e?.code||e));
 async function spot(tool,input){if(!mcp)throw{code:'server_not_connected'};for(let i=0;;i++){try{const r=await mcp.callTool('Spotify',tool,input,{cache:false});let d=r.payload??r.structuredContent;if(d==null||typeof d==='string'){const x=typeof d==='string'?d:r.content?.find(c=>c.type==='text')?.text;d=JSON.parse(x||'{}')}return d}catch(e){if(i<3&&(e?.retryable||e?.code==='rate_limited')){await new Promise(z=>setTimeout(z,e.retryAfterMs||1500*(i+1)));continue}throw e}}}
@@ -318,19 +327,22 @@ async function sync(){if(busy)return;if(!plOk||!PL.length){say(plOk?'Add a playl
  busy=true;$('sync').disabled=true;draw();
  try{say('Looking for new “Salsa - …” playlists');const d=await spot('my_playlists',{}),nw=d.playlists.filter(p=>SND.test(p.name)&&!PL.some(x=>x.uri===p.uri)&&!SKIP.includes(p.uri));
   if(nw.length)await savePL([...PL,...nw.map(p=>({uri:p.uri,name:p.name.trim(),fam:'salsa',genre:''}))])}catch(e){console.info('Could not look for new playlists: '+(e?.message||e?.code))}
- const map=new Map();let hid=0,done=0,fail=[],err;
+ const map=new Map(),fresh1=[];let hid=0,done=0,fail=[],err;
  const add=(e,uri)=>{const id=(/^spotify:track:(\w+)$/.exec(e.uri)||[])[1];if(!id)return;let t=map.get(id);if(!t)map.set(id,t={id,n:e.name||'Untitled',a:(e.creators||[]).map(c=>({n:c.name,id:String(c.uri).split(':').pop()})),al:e.parent?.name||'',ms:+e.playback?.duration_ms||0,b:+e.bpm||0,p:[]});if(!t.p.includes(uri))t.p.push(uri)};
  const jobs=[...PL];const work=async()=>{let p;while(p=jobs.shift()){try{let cur,k=0,h=0;const got=[];do{const d=await spot('get_collection_items',cur?{uri:p.uri,page_size:60,cursor:cur}:{uri:p.uri,page_size:60});if(d.status&&d.status!=='READY')throw{message:p.name+' was not ready'};got.push(...(d.entities||[]));(d.explanations||[]).forEach(x=>h+=+x.affected_count||0);cur=d.pagination?.next_cursor}while(cur&&++k<80);
-   got.forEach(e=>add(e,p.uri));hid+=h}catch(e){err=e;fail.push(p);lib.t.forEach(o=>{if(o.p.includes(p.uri)){let t=map.get(o.id);if(!t)map.set(o.id,t={...o,p:[]});if(!t.p.includes(p.uri))t.p.push(p.uri)}})}
+   got.forEach(e=>{if(p.pick){const v=p.pick[(/^spotify:track:(\w+)$/.exec(e.uri)||[])[1]];if(v===undefined)fresh1.push([e,p.uri]);if(!v)return}add(e,p.uri)});hid+=h}catch(e){err=e;fail.push(p);lib.t.forEach(o=>{if(o.p.includes(p.uri)){let t=map.get(o.id);if(!t)map.set(o.id,t={...o,p:[]});if(!t.p.includes(p.uri))t.p.push(p.uri)}})}
    done++;say('Reading Spotify: '+done+' of '+PL.length+' playlists, '+map.size+' songs so far')}};
- await Promise.all([work(),work(),work()]);busy=false;$('sync').disabled=false;
+ await Promise.all([work(),work(),work()]);
+ // Songs added later to a mixed playlist join only when their main artist is already in the library.
+ {const af={};for(const t of map.values()){const a=t.a[0]?.id;if(a)af[a]=af[a]==='s'||fam(t)==='salsa'?'s':'b'}fresh1.forEach(([e,u])=>{const f=af[String(e.creators?.[0]?.uri).split(':').pop()];if(f){add(e,u);const t=map.get((/(\w+)$/.exec(e.uri))[1]);if(f==='b')t.fm='b'}})}
+busy=false;$('sync').disabled=false;
  if(fail.length<PL.length){lib={t:[...map.values()],at:Date.now(),hid};store.set('lib',lib)}
  draw();panel();if(fail.length)say((fail.length===PL.length?'':'Synced, except '+fail.map(p=>p.name).join(', ')+'. ')+why(err),1);else fresh()}
 function fresh(){if(!lib.at)return;const d=new Date(lib.at);say('Synced with Spotify '+d.toLocaleDateString([],{month:'short',day:'numeric'})+' at '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.'+(lib.hid?' Spotify held back '+lib.hid+' playlist entries for licensing.':''))}
 $('sync').onclick=sync;
-$('now').onclick=async()=>{const b=$('now');b.disabled=true;try{const d=await spot('get_currently_playing',{}),m=/spotify:track:(\w{22})/.exec(JSON.stringify(d));if(!m)say('Nothing is playing in Spotify right now. Songs loaded on a Serato deck may not show up here.');else if(by(m[1])){F={f:'all',q:'',g:'',c:'',p:'',k:'',a:'',i:[],ia:false,sg:F.sg,m:'',so:F.so,h:false,r:false,s:false,lo:0,hi:0};$('q').value='';draw();const i=shown.findIndex(t=>t.id===m[1]);if(i>=limit){limit=i+50;draw()}pick(m[1],1);say('Playing on Spotify: '+by(m[1]).n)}else say('The song playing on Spotify is not in your synced playlists.')}catch(e){say(why(e),1)}b.disabled=false};
+$('now').onclick=async()=>{const b=$('now');b.disabled=true;try{const d=await spot('get_currently_playing',{}),m=/spotify:track:(\w{22})/.exec(JSON.stringify(d));if(!m)say('Nothing is playing in Spotify right now. Songs loaded on a Serato deck may not show up here.');else if(by(m[1])){F={f:'all',q:'',g:'',c:'',p:'',k:'',a:'',i:[],ia:false,sg:F.sg,m:'',so:F.so,h:false,r:false,b:false,s:false,lo:0,hi:0};$('q').value='';draw();const i=shown.findIndex(t=>t.id===m[1]);if(i>=limit){limit=i+50;draw()}pick(m[1],1);say('Playing on Spotify: '+by(m[1]).n)}else say('The song playing on Spotify is not in your synced playlists.')}catch(e){say(why(e),1)}b.disabled=false};
 
-function sources(){$('pls').innerHTML=PL.map((p,i)=>`<div class="pl"><div>${esc(p.name)}</div><span>${esc(p.genre||p.fam)}</span><button class="b" data-rm="${i}" aria-label="Remove ${esc(p.name)}">Remove</button></div>`).join('')||'<p>No playlists yet.</p>';
+function sources(){$('pls').innerHTML=PL.map((p,i)=>`<div class="pl"><div>${esc(p.name)}</div><span>${esc(p.pick?'salsa and bachata only':p.genre||p.fam)}</span><button class="b" data-rm="${i}" aria-label="Remove ${esc(p.name)}">Remove</button></div>`).join('')||'<p>No playlists yet.</p>';
  const n=Object.keys(SE).length;$('ser').textContent=n?n+' songs with Serato details, read '+(seAt||'earlier')+'.':'No Serato details yet.'}
 $('setb').onclick=()=>{sources();$('set').showModal()};$('sx').onclick=()=>$('set').close();
 const savePL=async l=>{if(!db||!plOk)return say('Your playlist list has not loaded yet.',1);const old=PL;const os=SKIP;SKIP=[...new Set([...SKIP,...old.map(p=>p.uri)])].filter(u=>!l.some(p=>p.uri===u));PL=l;sources();soon();try{await db.doc('config/playlists').set({list:l,skip:SKIP})}catch(e){PL=old;SKIP=os;sources();soon();say('Could not save: '+e.message,1)}};
@@ -355,6 +367,7 @@ const icon=()=>{const c=document.createElement('canvas');c.width=c.height=256;co
  const dead=e=>{clearTimeout(slow);say('Saved data is unavailable: '+e.message,1)};
  db.doc('config/playlists').onSnapshot(s=>{if(s.exists){PL=s.data().list.map(x=>({...x}));SKIP=s.data().skip||[]}if(!s.metadata.fromCache){plOk=true;clearTimeout(slow);if(!tried){tried=true;if(!PL.length)say('Add your playlists under Sources to begin.');else if(Date.now()-lib.at>432e5)sync();else fresh()}}if(!busy)soon()},dead);
  db.doc('serato/data').onSnapshot(s=>{if(s.exists){SE=s.data().rows||{};seAt=s.data().imported}soon()},dead);
+ db.doc('config/classics').onSnapshot(s=>{if(s.exists){CL=s.data().list||[];for(const k in clc)delete clc[k];soon()}},dead);
  db.doc('config/tempo').onSnapshot(s=>{if(s.exists){EX=s.data().rows||{};soon()}},dead);
  const col=(n,set)=>db.collection(n).onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());set(o,!s.metadata.fromCache);soon()},dead);
  const re=()=>{if(sel&&!$('pan').contains(document.activeElement))panel()};
