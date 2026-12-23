@@ -37,7 +37,13 @@ h1{font-size:clamp(24px,3.4vw,34px);font-stretch:85%;font-weight:750;line-height
 #tempo i.ba{background:var(--rose)}
 #tempo button.off i{opacity:.25}
 #tempo button:hover{background:var(--up)}
-#ax{display:flex;justify-content:space-between;font-size:13px;color:var(--dim);border-top:1px solid var(--line);padding-top:3px}
+#ax{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--dim)}#ax output{font-size:17px;font-weight:700;color:var(--ink)}
+#sl{position:relative;height:32px}#sl::before,#slf{content:"";position:absolute;top:13px;height:6px;border-radius:3px;left:0;right:0;background:var(--line)}#slf{background:var(--brass)}
+#sl input{position:absolute;left:-13px;width:calc(100% + 26px);top:0;height:32px;min-height:0;margin:0;padding:0;border:0;background:none;-webkit-appearance:none;appearance:none;pointer-events:none}
+#sl input::-webkit-slider-runnable-track{background:none;height:32px}#sl input::-moz-range-track{background:none}
+#sl input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:26px;height:26px;margin-top:3px;border-radius:50%;background:var(--ink);border:4px solid var(--brass);cursor:grab}
+#sl input::-moz-range-thumb{pointer-events:auto;width:18px;height:18px;border-radius:50%;background:var(--ink);border:4px solid var(--brass);cursor:grab}
+#sl input:focus-visible{outline:none}#sl input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--ink);outline-offset:2px}
 .fil{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr 1fr;gap:8px;margin:10px 0}
 .row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-bottom:10px}
 .row2 #count{margin-left:auto;color:var(--dim);font-size:14px}
@@ -52,7 +58,8 @@ h1{font-size:clamp(24px,3.4vw,34px);font-stretch:85%;font-weight:750;line-height
   <button class="b go" id="sync">Sync Spotify</button></div>
  <p id="msg" role="status">Loading your library…</p>
  <div id="tempo" role="group" aria-label="Songs by dance BPM"></div>
- <div id="ax"><span>under 80</span><span>Tap a bar to filter by dance BPM</span><span>220+</span></div>
+ <div id="sl"><i id="slf"></i><input type="range" id="lo" min="75" max="225" step="5" value="75" aria-label="Lowest BPM"><input type="range" id="hi" min="75" max="225" step="5" value="225" aria-label="Highest BPM"></div>
+ <div id="ax"><span>under 80</span><output id="slo" for="lo hi">All BPMs</output><span>220+</span></div>
  <div class="fil">
   <input id="q" type="search" placeholder="Search song, artist or note" aria-label="Search">
   <select id="fg" aria-label="Genre"></select><select id="fc" aria-label="Country"></select>
@@ -169,10 +176,15 @@ function opts(el,first,vals,cur){const c={};vals.forEach(v=>c[v||'-']=(c[v||'-']
  el.innerHTML='<option value="">'+first+'</option>'+Object.keys(c).filter(k=>k!=='-').sort().map(k=>`<option value="${esc(k)}">${esc(k)} (${c[k]})</option>`).join('')+(c['-']?`<option value="-">Not set (${c['-']})</option>`:'');el.value=cur}
 const rowH=t=>{const g=genre(t),sc=songC(t),ac=artC(t),b=bpm(t),nt=[TG[t.id]?.note,SE[t.id]?.n].filter((x,i,l)=>x&&l.indexOf(x)===i).join(' · '),ky=key(t);
  return`<b>${esc(t.n)}</b><small>${esc(t.a.map(a=>a.n).join(', '))}${nt?' · <em>'+esc(nt)+'</em>':''}</small>`.replace(/^/,'<div>')+`</div><span class="g ${g.ok?'':'s'}">${esc(g.v||'No genre')}</span><span class="c ${sc||ac.ok?'':'s'}">${esc(sc||ac.v||'No country')}</span><span class="k">${ky?esc(ky)+'<small>'+CAM[ky]+'</small>':'–'}</span><span class="n">${b.v||'–'}</span>`};
+// The slider covers 75 to 225 in steps of 5. Its ends mean "no limit".
+function slide(){const a=F.hi?Math.max(75,F.lo):75,b=F.hi?Math.min(225,F.hi):225;if(document.activeElement!==$('lo')||+$('lo').value!==a)$('lo').value=a;$('hi').value=b;
+ $('lo').style.zIndex=a>150?2:1;$('hi').style.zIndex=1;$('slf').style.left=(a-75)/1.5+'%';$('slf').style.right=(225-b)/1.5+'%';
+ $('slo').textContent=!F.hi?'All BPMs':a===75?'Under '+b+' BPM':b===225?a+' BPM and up':a+' to '+(b-1)+' BPM'}
 function draw(){store.set('fil',F);
  const base=filt(1),bins=Array.from({length:30},()=>[0,0]);base.forEach(t=>{const b=bpm(t).v;if(b)bins[Math.max(0,Math.min(29,Math.floor((b-75)/5)))][fam(t)==='bachata'?1:0]++});
  const mx=Math.max(1,...bins.map(x=>x[0]+x[1]));
  $('tempo').innerHTML=bins.map((x,i)=>{const lo=i?75+i*5:1,hi=i===29?999:80+i*5,n=x[0]+x[1],on=!F.hi||(lo>=F.lo&&hi<=F.hi);return`<button data-lo="${lo}" data-hi="${hi}" class="${on?'':'off'}" aria-label="${i?lo:'under 80'}${i===29?' and up':i?' to '+(hi-1):''} BPM, ${n} songs" title="${n} songs"><i class="ba" style="height:${x[1]/mx*100}%"></i><i style="height:${x[0]/mx*100}%"></i></button>`}).join('');
+ slide();
  shown=filt().sort(cmp[F.so]||cmp.name);
  $('rows').innerHTML=shown.slice(0,limit).map(t=>`<button class="t${t.id===sel?' on':''}" data-id="${esc(t.id)}">${rowH(t)}</button>`).join('');
  $('more').hidden=shown.length<=limit;$('count').textContent=lib.t.length?shown.length+' of '+lib.t.length+' songs':'';
@@ -235,6 +247,8 @@ $('pan').addEventListener('click',e=>{const t=by(sel),go=e.target.closest('[data
 $('rows').addEventListener('click',e=>{const r=e.target.closest('.t');if(r)pick(r.dataset.id)});
 $('more').onclick=()=>{limit+=200;draw()};
 $('tempo').onclick=e=>{const b=e.target.closest('button');if(!b)return;const lo=+b.dataset.lo,hi=+b.dataset.hi;if(F.lo===lo&&F.hi===hi)F.lo=F.hi=0;else{F.lo=lo;F.hi=hi}limit=120;draw()};
+for(const id of['lo','hi'])$(id).oninput=()=>{let a=+$('lo').value,b=+$('hi').value;if(b-a<5){if(id==='lo')a=b-5;else b=a+5;if(a<75){a=75;b=80}if(b>225){b=225;a=220}}
+ if(a===75&&b===225)F.lo=F.hi=0;else{F.lo=a===75?1:a;F.hi=b===225?999:b}limit=120;slide();soon()};
 let qt;$('q').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{F.q=e.target.value;limit=120;draw()},150)};
 for(const[i,k]of[['fg','g'],['fc','c'],['fk','k'],['fp','p'],['so','so']])$(i).onchange=e=>{F[k]=e.target.value;limit=120;draw()};
 $('tog').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f)F.f=b.dataset.f;else if(b.id==='fr')F.r=!F.r;else if(b.id==='fs')F.s=!F.s;else{F={f:'all',q:'',g:'',c:'',p:'',k:'',so:F.so,r:false,s:false,lo:0,hi:0};$('q').value=''}limit=120;draw()};
