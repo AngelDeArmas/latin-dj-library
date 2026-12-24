@@ -25,11 +25,16 @@ async function access() {
   await (renewing ||= token({ grant_type: 'refresh_token', refresh_token: s.r }).finally(() => renewing = null));
   return ls.get('sp').a;
 }
-async function get(path, again) {
+// When Spotify says to slow down, every request waits together instead of asking again and again.
+let gate = 0, hits = 0; const nap = ms => new Promise(r => setTimeout(r, ms));
+const slowDown = r => { hits++; const s = Math.max(+r.headers.get('Retry-After') || 0, Math.min(60, 4 * 2 ** Math.min(hits, 4))); gate = Math.max(gate, Date.now() + s * 1000); return err('rate_limited', '', { retryAfterMs: s * 1000 }) };
+async function get(path, again, now) {
+  const left = gate - Date.now(); if (left > 0) { if (now || left > 90000) throw err('rate_limited', '', { retryAfterMs: left }); await nap(left + Math.random() * 800) }
   const r = await fetch(SP + path, { headers: { Authorization: 'Bearer ' + await access() } });
   if (r.status === 204) return {};
   if (r.status === 401 && !again) { const s = ls.get('sp'); if (s) ls.set('sp', { ...s, x: 0 }); return get(path, true) }
-  if (r.status === 429) throw err('rate_limited', '', { retryable: true, retryAfterMs: Math.min(30, +r.headers.get('Retry-After') || 3) * 1000 });
+  if (r.status === 429) { const e = slowDown(r); if (now || e.retryAfterMs > 90000 || again > 5) throw e; return get(path, (+again || 0) + 1) }
+  hits = 0;
   if (!r.ok) throw err('upstream_error', r.status === 403 ? 'it does not allow this account or playlist' : r.status === 404 ? 'playlist not found' : 'error ' + r.status, { retryable: r.status >= 500 });
   return r.json();
 }
@@ -43,31 +48,23 @@ async function send(method, path, body, dev) {
   if (r.status === 404) throw err('no_device');
   if (r.status === 403 && /scope/i.test(why)) throw err('need_controls'); if (r.status === 401) throw err('need_controls');
   if (r.status === 403 && /premium/i.test(why)) throw err('need_premium');
-  if (r.status === 429) throw err('rate_limited');
+  if (r.status === 429) throw slowDown(r);
   throw err('upstream_error', 'it could not do that right now' + (why ? ' (' + why.toLowerCase().replace(/_/g, ' ') + ')' : ''));
 }
 const track = t => ({ uri: t.uri, name: t.name, creators: (t.artists || []).map(a => ({ name: a.name, uri: a.uri || '' })), parent: { name: t.album?.name }, playback: { duration_ms: t.duration_ms } });
-// Spotify's tempo, only if this Spotify app is allowed to read it. One refusal turns it off until the next sync.
-let noTempo = 0;
-async function tempos(ids) {
-  ids = [...new Set(ids.filter(Boolean))]; if (!ids.length || Date.now() - noTempo < 6e4) return {};
-  try { const d = await get('/audio-features?ids=' + ids.join(',')); return Object.fromEntries((d.audio_features || []).filter(Boolean).map(f => [f.id, f.tempo])) }
-  catch (e) { if (!e.retryable) { noTempo = Date.now(); console.info('Spotify tempo is not available: ' + e.message) } return {} }
-}
 const tools = {
   async get_collection_items({ uri, cursor = 0 }) {
     const d = await get(`/playlists/${uri.split(':').pop()}/items?limit=50&offset=${cursor}`);
     const e = (d.items || []).map(i => i.item || i.track).filter(t => t?.uri);
-    const bpm = await tempos(e.map(t => t.id));
-    return { status: 'READY', entities: e.map(t => ({ ...track(t), bpm: bpm[t.id] })), pagination: { next_cursor: d.next ? cursor + 50 : null } };
+    return { status: 'READY', entities: e.map(track), pagination: { next_cursor: d.next ? cursor + 50 : null } };
   },
   async get_entity({ uris }) { const d = await get(`/playlists/${uris[0].split(':').pop()}?fields=name`); return { entities: [{ name: d.name }] } },
   async my_playlists() {
-    const me = (await get('/me')).id, out = [];
-    for (let o = 0; o < 1000; o += 50) { const d = await get('/me/playlists?limit=50&offset=' + o); out.push(...(d.items || []).filter(p => p?.owner?.id === me)); if (!d.next) break }
-    return { playlists: out.map(p => ({ uri: 'spotify:playlist:' + p.id, name: p.name })) };
+    const me = (await get('/me')).id, out = [], snap = {};
+    for (let o = 0; o < 1000; o += 50) { const d = await get('/me/playlists?limit=50&offset=' + o); (d.items || []).forEach(p => { if (p?.snapshot_id) snap['spotify:playlist:' + p.id] = p.snapshot_id }); out.push(...(d.items || []).filter(p => p?.owner?.id === me)); if (!d.next) break }
+    return { playlists: out.map(p => ({ uri: 'spotify:playlist:' + p.id, name: p.name })), snap };
   },
-  get_currently_playing: () => get('/me/player/currently-playing'),
+  get_currently_playing: () => get('/me/player/currently-playing', 0, 1),
   play: ({ uris }) => send('PUT', '/me/player/play', uris ? { uris } : null), pause: () => send('PUT', '/me/player/pause'), next: () => send('POST', '/me/player/next'), previous: () => send('POST', '/me/player/previous'),
   seek: ({ ms }) => send('PUT', '/me/player/seek?position_ms=' + Math.round(ms)),
   search: async ({ q }) => { const m = /track[/:](\w{22})/.exec(q); return { entities: (m ? [await get('/tracks/' + m[1])] : (await get('/search?type=track&limit=10&q=' + encodeURIComponent(q))).tracks?.items || []).filter(Boolean).map(track) } }
@@ -104,8 +101,8 @@ const put = async rows => {
 };
 // The song list itself, so a phone needs no Spotify sign-in: config/shelf says how many parts there are and when they were made.
 const shelf = {
-  async save(l) { const pl = [...new Set(l.t.flatMap(t => t.p))], ix = new Map(pl.map((u, i) => [u, i])), N = 500, parts = Math.ceil(l.t.length / N); for (let i = 0; i < parts; i++) await upsert([['config/songs-' + i, { at: l.at, r: l.t.slice(i * N, i * N + N).map(t => [t.id, t.n, t.a.map(a => [a.n, a.id]), t.al, t.ms, t.b || 0, t.p.map(u => ix.get(u)), t.fm || 0]) }]], 30000); await put([['config/shelf', { at: l.at, hid: l.hid || 0, parts, pl }]]) },
-  async load() { const h = cache.get('config/shelf'); if (!h) return null; const t = []; for (let i = 0; i < h.parts; i++) { const { data, error } = await sb.from('docs').select('data').eq('path', 'config/songs-' + i).maybeSingle(); if (error) throw error; if (data?.data.at !== h.at) return null; data.data.r.forEach(r => { const x = { id: r[0], n: r[1], a: r[2].map(a => ({ n: a[0], id: a[1] })), al: r[3], ms: r[4], b: r[5], p: r[6].map(k => h.pl[k]) }; if (r[7]) x.fm = r[7]; t.push(x) }) } return { t, at: h.at, hid: h.hid } }
+  async save(l) { const pl = [...new Set(l.t.flatMap(t => t.p))], ix = new Map(pl.map((u, i) => [u, i])), N = 500, parts = Math.ceil(l.t.length / N); for (let i = 0; i < parts; i++) await upsert([['config/songs-' + i, { at: l.at, r: l.t.slice(i * N, i * N + N).map(t => [t.id, t.n, t.a.map(a => [a.n, a.id]), t.al, t.ms, t.b || 0, t.p.map(u => ix.get(u)), t.fm || 0]) }]], 30000); await put([['config/shelf', { at: l.at, hid: l.hid || 0, parts, pl, sn: l.sn || {} }]]) },
+  async load() { const h = cache.get('config/shelf'); if (!h) return null; const t = []; for (let i = 0; i < h.parts; i++) { const { data, error } = await sb.from('docs').select('data').eq('path', 'config/songs-' + i).maybeSingle(); if (error) throw error; if (data?.data.at !== h.at) return null; data.data.r.forEach(r => { const x = { id: r[0], n: r[1], a: r[2].map(a => ({ n: a[0], id: a[1] })), al: r[3], ms: r[4], b: r[5], p: r[6].map(k => h.pl[k]) }; if (r[7]) x.fm = r[7]; t.push(x) }) } return { t, at: h.at, hid: h.hid, sn: h.sn } }
 };
 const sub = f => { subs.push(f); setTimeout(f, 0) };
 const db = {
