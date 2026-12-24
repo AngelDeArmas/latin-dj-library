@@ -3,7 +3,7 @@
 <title>Latin DJ Library</title>
 <meta name="description" content="Salsa and bachata DJ library.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><meta name="theme-color" content="#17110b">
-<script src="config.js"></script><script src="know.js"></script><script src="ask.js"></script><script src="supabase.js"></script><script src="backend.js"></script>
+<script src="config.js"></script><script src="know.js"></script><script src="ask.js"></script><script src="about.js"></script><script src="supabase.js"></script><script src="backend.js"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Latin DJ">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..110,400..800&display=swap">
 <style>
@@ -39,11 +39,11 @@ h1{font-size:clamp(24px,3.4vw,34px);font-stretch:85%;font-weight:750;line-height
 #tempo button:hover{background:var(--up)}#tempo button{position:relative}#tempo span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--bg);color:var(--ink);border-radius:6px;padding:0 7px;font-size:16px;font-weight:700;line-height:24px;font-variant-numeric:tabular-nums;opacity:0;pointer-events:none;z-index:1}#tempo button:hover span,#tempo button:focus-visible span{opacity:1}
 #sc5{position:relative;height:30px;margin-top:-4px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--dim)}#sc5 i{position:absolute;top:0;width:1px;height:5px;background:#7a6344}#sc5 i.m{height:9px;background:var(--dim)}#sc5 span{position:absolute;top:9px;transform:translateX(-50%);line-height:20px}#sc5 .in{color:var(--ink)}
 @media(max-width:760px),(max-height:500px){#sc5 .o{display:none}}
-#ax{padding-bottom:8px;display:flex;justify-content:center;align-items:baseline;font-size:13px;color:var(--dim)}#ax output{font-size:17px;font-weight:700;color:var(--ink)}
-#sl{position:relative;height:32px}#sl::before,#slf{content:"";position:absolute;top:13px;height:6px;border-radius:3px;left:0;right:0;background:var(--line)}#slf{background:var(--brass)}
-#sl input{position:absolute;left:-13px;width:calc(100% + 26px);top:0;height:32px;min-height:0;margin:0;padding:0;border:0;background:none;-webkit-appearance:none;appearance:none;pointer-events:none}
+#ax .b{white-space:nowrap;min-height:36px;min-width:44px;padding:0 12px;font-size:15px}#ax small{color:var(--dim);font-weight:500;font-size:14px}#ax{gap:8px;padding-bottom:8px;min-height:44px;display:flex;justify-content:center;align-items:center;font-size:13px;color:var(--dim)}#ax output{font-size:17px;font-weight:700;color:var(--ink)}
+#sl{position:relative;height:32px}#sl.off #slf{opacity:.35}#sl::before,#slf{content:"";position:absolute;top:13px;height:6px;border-radius:3px;left:0;right:0;background:var(--line)}#slf{background:var(--brass)}
+#sl input{pointer-events:auto!important;touch-action:pan-y;position:absolute;left:-14px;width:calc(100% + 28px);top:0;height:32px;min-height:0;margin:0;padding:0;border:0;background:none;-webkit-appearance:none;appearance:none;pointer-events:none}
 #sl input::-webkit-slider-runnable-track{background:none;height:32px}#sl input::-moz-range-track{background:none}
-#sl input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:26px;height:26px;margin-top:3px;border-radius:50%;background:var(--ink);border:4px solid var(--brass);cursor:grab}
+#sl.off input::-webkit-slider-thumb{background:var(--dim);border-color:#7a6344}#sl input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:30px;height:30px;margin-top:1px;border-radius:50%;background:var(--ink);border:4px solid var(--brass);cursor:grab}
 #sl input::-moz-range-thumb{pointer-events:auto;width:18px;height:18px;border-radius:50%;background:var(--ink);border:4px solid var(--brass);cursor:grab}
 #sl input:focus-visible{outline:none}#sl input:focus-visible::-webkit-slider-thumb{outline:2px solid var(--ink);outline-offset:2px}
 .bar{display:grid;grid-template-columns:minmax(0,1fr) 190px auto;gap:8px;margin:8px 0}
@@ -52,14 +52,15 @@ h1{font-size:clamp(24px,3.4vw,34px);font-stretch:85%;font-weight:750;line-height
 #snw{padding:6px 0 4px}.sh{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--dim);min-height:30px}#sna,#sgb{min-height:28px;padding:0 10px;font-size:13px;color:var(--ink)}#sgb[aria-pressed=true]{color:var(--on)}.t i{color:var(--dim)}
 #snd{display:flex;flex-wrap:wrap;gap:6px}#snd button{background:var(--up);border:1px solid var(--line);border-radius:99px;min-height:38px;padding:4px 13px;font-size:15px}#snd button:hover{border-color:var(--brass)}#snd button[aria-pressed=true]{background:var(--brass);border-color:var(--brass);color:var(--on);font-weight:650}#snd small{opacity:.7;margin-left:5px}
 #fpan{max-height:46vh;overflow-y:auto;border-top:1px solid var(--line);padding-top:4px}#bx{min-height:28px;padding:0 10px;margin-left:10px;font-size:13px}
-.fil{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:8px 0 12px}.fil label{font-size:13px;color:var(--dim)}.fil input,.fil select{display:block;font-size:16px;color:var(--ink);margin-top:2px}
+.fil{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:8px 0 12px}.fil label{font-size:13px;color:var(--dim)}.fil input,.fil select{display:block;font-size:16px;color:var(--ink);margin-top:2px}
 .row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-bottom:10px}
 .row2 #count{margin-left:auto;color:var(--dim);font-size:14px}
 @media(max-width:760px),(max-height:500px){header{padding:10px 14px 0}.bar{grid-template-columns:minmax(0,1fr) auto}.bar #q{grid-column:1/-1}.fil{grid-template-columns:1fr 1fr}.fil label:first-child{grid-column:1/-1}#tempo{height:28px}.row2 .b{padding:0 10px;font-size:14px}}
 </style>
+<div id="nb" hidden><a id="nbl" target="_blank" rel="noopener" title="Open in Spotify"><img id="nbi" alt="" width="44" height="44"></a><button id="nbt"><b></b><small></small></button><div id="nbc"><button data-pl="previous" aria-label="Previous song"><svg viewBox="0 0 24 24"><path d="M6 5h2.500v14H6zM19 5v14L9 12z"/></svg></button><button data-pl="toggle" id="nbg" aria-label="Pause"></button><button data-pl="next" aria-label="Next song"><svg viewBox="0 0 24 24"><path d="M15.500 5H18v14h-2.500zM5 5v14l10-7z"/></svg></button></div><button class="b" id="nba" hidden>Turn on play controls</button><div id="nbs"><span id="nb1">0:00</span><input type="range" id="nbp" min="0" max="100" value="0" aria-label="Position in the song"><span id="nb2">0:00</span></div></div>
 <header>
  <div class="top"><h1>Latin DJ library</h1>
-  <button class="b" id="now">What’s playing</button>
+  <button class="b" id="now">Now playing</button><button class="b" id="brb" aria-pressed="false">Browse</button><button class="b" id="adb">Add songs</button>
   <button class="b" id="float" hidden>Float over Serato</button>
   <button class="b" id="inst" hidden>Install on this computer</button>
   <button class="b" id="slb" aria-pressed="false">Set list</button>
@@ -72,18 +73,18 @@ h1{font-size:clamp(24px,3.4vw,34px);font-stretch:85%;font-weight:750;line-height
  <div class="row2" id="tog">
   <button class="b" data-f="all">All</button><button class="b" data-f="salsa">Salsa</button><button class="b" data-f="bachata">Bachata</button>
   <button class="b" id="fh" aria-pressed="false">Popular</button><button class="b" id="fr" aria-pressed="false">Needs review</button><button class="b" id="fb" aria-pressed="false">Needs BPM</button><button class="b" id="fs" aria-pressed="false">In Serato</button>
-  <button class="b" id="fx" aria-pressed="false">Select songs</button><button class="b" id="clr" hidden>Clear filters</button><span id="count"></span></div>
+  <button class="b" id="fx" aria-pressed="false">Select songs</button><button class="b" id="fd" aria-pressed="false" hidden></button><button class="b" id="pc" hidden></button><button class="b" id="clr" hidden>Clear filters</button><span id="count"></span></div>
  <div id="chips" hidden></div>
  <div id="tempo" role="group" aria-label="Songs by dance BPM"></div>
- <div id="sl"><i id="slf"></i><input type="range" id="lo" min="70" max="230" step="10" value="70" aria-label="Lowest BPM"><input type="range" id="hi" min="70" max="230" step="10" value="230" aria-label="Highest BPM"></div>
+ <div id="sl"><i id="slf"></i><input type="range" id="bp" min="70" max="230" step="1" value="150" aria-label="Tempo in BPM"></div>
  <div id="sc5" aria-hidden="true"></div>
- <div id="ax"><output id="slo" for="lo hi">All BPMs</output><button class="b" id="bx" hidden>Reset</button></div>
+ <div id="ax"><button class="b" id="bpd" aria-label="One BPM slower">−</button><output id="slo" for="bp">Any tempo</output><button class="b" id="bpu" aria-label="One BPM faster">+</button><button class="b" id="bx" hidden>Any tempo</button></div>
  <div id="fpan" hidden><div id="fhd"><b>Filters</b><button class="b" id="fcl">Clear</button></div>
  <div id="snw" hidden><div class="sh"><span id="snl">Sound</span><button class="b" id="sgb" aria-pressed="false" hidden></button><button class="b" id="sna" hidden></button></div><div id="snd" role="group" aria-labelledby="snl"></div></div>
  <div class="fil">
   <label>Artist<input id="fa" list="da" placeholder="Type a name" autocomplete="off"></label>
   <label>Genre<select id="fg"></select></label><label>Country<select id="fc"></select></label>
-  <label>Key<select id="fk"></select></label><label>Playlist<select id="fp"></select></label>
+  <label>Key<select id="fk"></select></label><label>Playlist<select id="fp"></select></label><label>Files you own<select id="fo"><option value="">All songs</option><option value="n">Hide songs I own</option><option value="y">Only songs I own</option></select></label>
  </div><div id="fdn"><button class="b go" id="fgo">Show songs</button></div></div>
 </header>
 <style>
@@ -142,35 +143,50 @@ aside h3{font-size:16px;margin:20px 0 4px}
 :root{--tb:calc(56px + env(safe-area-inset-bottom))}html,body{overscroll-behavior:none}body{height:100dvh;padding-top:env(safe-area-inset-top);-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
 .mo{display:block}.dk,.top{display:none!important}header{padding:8px 14px 0}.bar{display:block;margin:0 0 8px}.row2{padding-bottom:2px}
 #msg{position:fixed;z-index:8;left:14px;right:14px;bottom:calc(var(--tb) + 10px);margin:0;padding:11px 14px;border-radius:10px;background:#f6ecdb;color:#1b1207;font-size:15px;line-height:1.35;min-height:0;opacity:0;transform:translateY(8px);transition:opacity .18s,transform .18s;pointer-events:none}#msg.up{opacity:1;transform:none}#msg.bad{color:#7d1f12}.selm #msg{bottom:auto;top:calc(env(safe-area-inset-top) + 8px)}
-#tabs{display:grid;grid-template-columns:repeat(4,1fr);flex:none;height:var(--tb);padding-bottom:env(safe-area-inset-bottom);background:#100b06;border-top:1px solid var(--line);position:relative;z-index:6}#tabs button{border:0;background:none;color:var(--dim);font-size:12.500px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;white-space:nowrap}#tabs svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.800;stroke-linecap:round;stroke-linejoin:round}#tabs [data-t=more] svg{stroke-width:3.500}#tabs button[aria-current=true]{color:var(--brass)}.selm #tabs{display:none}.selm #bulk{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+#tabs{display:grid;grid-template-columns:repeat(5,1fr);flex:none;height:var(--tb);padding-bottom:env(safe-area-inset-bottom);background:#100b06;border-top:1px solid var(--line);position:relative;z-index:6}#tabs button{border:0;background:none;color:var(--dim);font-size:12.500px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;white-space:nowrap}#tabs svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.800;stroke-linecap:round;stroke-linejoin:round}#tabs [data-t=more] svg{stroke-width:3.500}#tabs button[aria-current=true]{color:var(--brass)}.selm #tabs{display:none}.selm #bulk{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
 aside{inset:env(safe-area-inset-top) 0 var(--tb) 0!important;padding:0 16px 24px!important;overscroll-behavior:contain}aside>.act:first-child{position:sticky;top:0;z-index:2;background:var(--up);margin:0 -16px 12px!important;padding:8px 16px;border-bottom:1px solid var(--line);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}aside>.act:first-child .b{flex:none;padding:0 12px;font-size:15px;white-space:nowrap}#x{order:-2}#as{order:-1}#su{order:-1}
 #fpan{position:fixed;inset:env(safe-area-inset-top) 0 0 0;z-index:7;max-height:none;background:var(--up);border:0;padding:0 16px}#fhd{display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:var(--up);padding:10px 0;z-index:1;font-size:21px}#fdn{display:block;position:sticky;bottom:0;background:var(--up);padding:10px 0 calc(12px + env(safe-area-inset-bottom))}#fgo{width:100%;min-height:50px;font-size:17px}
 .fil{grid-template-columns:1fr 1fr!important;gap:12px!important}.fil label{font-size:14px!important}.t{padding-top:7px!important;padding-bottom:7px!important}.t .g,.t .c{font-size:13px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.t b{font-size:16.500px;line-height:1.25}.t small{line-height:1.25}.t .g,.t .c,.t .k{line-height:1.2!important}.t{row-gap:3px!important;align-content:center}.t .n{line-height:1.1}.t .n.e{font-size:20px}.mt{min-height:44px}
 #shd{position:sticky;top:calc(-14px - env(safe-area-inset-top));margin:calc(-14px - env(safe-area-inset-top)) -16px 8px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--up);border-bottom:1px solid var(--line);z-index:1}dialog{width:100%!important;max-width:none!important;max-height:none!important;height:100dvh;margin:0!important;border:0!important;border-radius:0!important;padding:calc(14px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))!important}}
 @media(max-height:500px) and (min-width:600px){:root{--tb:46px}body{display:grid;grid-template:minmax(0,1fr) auto/44% 1fr;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}header{overflow-y:auto}main{border-top:0;border-left:1px solid var(--line)}#tabs,#bulk{grid-column:1/-1}#tabs button{flex-direction:row;gap:8px;font-size:14px}aside{left:44%!important}}
+.lf{display:flex;flex:none}.lf .f{width:42px}.pd{width:36px;border:0;background:none;padding:0;display:grid;place-items:center}.pd i{width:22px;height:22px;border:1.600px solid #7a6344;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800;color:transparent}.pd:hover i{border-color:var(--brass)}.pd[aria-pressed=true] i{background:var(--brass);border-color:var(--brass);color:var(--on)}.pdd .t{opacity:.45}
+.t{padding-left:8px}@media(max-width:760px),(max-height:500px){.lf{flex-direction:column;justify-content:center}.lf .f,.pd{width:42px;height:34px}.t{padding-left:0}}
+#nb{flex:none;display:grid;grid-template-columns:44px minmax(120px,300px) auto auto minmax(160px,1fr);gap:12px;align-items:center;padding:8px 20px;background:#100b06;border-bottom:1px solid var(--line)}#nb img{display:block;border-radius:4px;background:var(--up)}#nbt{border:0;background:none;text-align:left;padding:0;min-height:44px;overflow:hidden}#nbt b,#nbt small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#nbt small{color:var(--dim);font-size:14px}#nbc{display:flex}#nbc button{width:44px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center}#nbc svg{width:24px;height:24px;fill:var(--ink)}#nbg svg{width:30px;height:30px;fill:var(--brass)}#nbs{grid-column:5;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--dim);font-variant-numeric:tabular-nums}#nbs input{flex:1;min-height:0;height:28px;padding:0;border:0;background:none;accent-color:var(--brass);min-width:0}
+#np h3:first-child{margin-top:8px}.en{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}.en button,.er button{border:1px solid var(--line);background:none;border-radius:8px;min-height:44px;padding:0 6px;font-weight:650}.en button[aria-pressed=true],.er button[aria-pressed=true],.ins button[aria-pressed=true]{background:var(--brass);border-color:var(--brass);color:var(--on)}.er{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}.ins{display:flex;flex-wrap:wrap;gap:6px}.ins button{border:1px solid var(--line);background:none;border-radius:99px;min-height:38px;padding:4px 13px;font-size:15px}.ins button:disabled{opacity:1}
+.mr{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:8px;align-items:center;border-top:1px solid var(--line)}.mr .add{margin:0}.mr .so .why{color:var(--brass);white-space:normal}.mr.pdd .so,.mr.pdd .sv{opacity:.45}.npq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}.lnk{border:0;background:none;padding:0;min-height:32px;color:var(--brass);text-decoration:underline;text-align:left;font:inherit}aside details p{margin:0 0 8px;color:var(--ink);font-size:15px;line-height:1.5}
+#brt{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 10px}#brt button[aria-pressed=true]{background:var(--brass);color:var(--on);border-color:var(--brass)}.bi{display:flex;justify-content:space-between;gap:10px;align-items:center;width:100%;border:0;border-top:1px solid var(--line);background:none;text-align:left;min-height:48px;padding:6px 2px}.bi:hover{background:#35260f}.bi small{color:var(--dim);flex:none}.bl{font-weight:750;color:var(--brass);padding:14px 2px 4px;font-size:15px}
+#ahd{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:-20px;background:var(--up);margin:-20px -20px 10px;padding:14px 20px;border-bottom:1px solid var(--line);z-index:1}#ahd h2{margin:0}#adf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}#adm{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;border-top:1px solid var(--line);padding:6px 0}.ar b,.ar small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ar small{color:var(--dim)}.ar .b{padding:0 12px;font-size:15px}#fsp{margin:14px 20px 0}
+@media(max-width:1100px){#nb{column-gap:12px;grid-template-columns:44px minmax(0,1fr) auto auto}#nbs{grid-column:1/-1;margin-top:-6px}}
+@media(max-width:760px),(max-height:500px){#nb{padding:6px 14px 2px;gap:0 10px;grid-template-columns:44px minmax(0,1fr) auto}#nba{grid-column:3;font-size:13px;padding:0 10px}#nbs{margin-top:0;font-size:12px}#nbs input{height:22px}#nbc button{width:40px}aside{top:calc(env(safe-area-inset-top) + var(--nb,0px))!important}#ax{gap:6px;white-space:nowrap}#ax .b{padding:0 9px;font-size:14px;min-width:40px}#npx{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:8px -16px 0;padding:0 16px}#npx button{flex:none}#adf{grid-template-columns:1fr}#ahd{top:calc(-14px - env(safe-area-inset-top));margin:calc(-14px - env(safe-area-inset-top)) -16px 10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px}#fsp{margin:12px 14px 0}.fil label:first-child{grid-column:auto}#tabs button{font-size:12px}}
+@media(max-height:500px) and (min-width:600px){body{grid-template:auto minmax(0,1fr) auto/44% 1fr!important}#nb{grid-column:1/-1;grid-template-columns:44px minmax(0,220px) auto auto 1fr}#nbs{grid-column:auto}header{grid-row:2}main{grid-row:2}}
 dialog{background:var(--up);color:var(--ink);border:1px solid var(--line);border-radius:12px;max-width:600px;width:calc(100% - 24px);max-height:86vh;overflow:auto;padding:20px}
 dialog::backdrop{background:#000a}dialog h2{margin:0 0 6px;font-size:24px}dialog h3{margin:20px 0 6px;font-size:17px}
 dialog p{font-size:15px;color:var(--dim);margin:0 0 10px}
 .pl{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding:4px 0;font-size:15px}
 .pl span{color:var(--dim);font-size:14px}
 </style>
-<main><div id="list"><div id="hs" class="hs" hidden></div><div id="ask" role="status" hidden></div><div id="rows"></div><button class="b" id="more" hidden>Show more</button><div id="empty" hidden></div></div><aside id="pan" hidden aria-label="Song details"></aside><aside id="sp" hidden aria-label="Set list"></aside></main>
-<nav id="tabs" aria-label="Main"><button data-t="songs"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg>Songs</button><button data-t="set"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span id="tsl">Set list</span></button><button data-t="now"><svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18zM10 8.500v7l6-3.500z"/></svg>Playing</button><button data-t="more"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>More</button></nav>
+<main><div id="list"><div id="hs" class="hs" hidden></div><div id="ask" role="status" hidden></div><div id="rows"></div><button class="b" id="more" hidden>Show more</button><button class="b" id="fsp" hidden></button><div id="empty" hidden></div></div><aside id="pan" hidden aria-label="Song details"></aside><aside id="sp" hidden aria-label="Set list"></aside><aside id="br" hidden aria-label="Browse artists, playlists and styles"></aside></main>
+<nav id="tabs" aria-label="Main"><button data-t="songs"><svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z"/></svg>Songs</button><button data-t="browse"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.500 20.500c.8-3.800 3.800-6 7.500-6s6.700 2.200 7.500 6"/></svg>Browse</button><button data-t="set"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg><span id="tsl">Set list</span></button><button data-t="now"><svg viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 1 0-18 9 9 0 0 1 0 18zM10 8.500v7l6-3.500z"/></svg>Playing</button><button data-t="more"><svg viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg>More</button></nav>
 <div id="bulk" role="region" aria-label="Change selected songs" hidden><b id="bn" role="status">0 selected</b><button class="b" id="ba"></button><button class="b" id="bc">Clear</button>
- <span class="ch"><label for="bw">Change</label><select id="bw"><option value="genre">Genre</option><option value="country">Artist’s country</option><option value="song">Song’s country</option><option value="ok">Confirm what’s suggested</option><option value="own">I own these</option><option value="hot">Popular</option><option value="set">Add to set list</option><option value="hide">Hide</option></select><input id="bv" list="dg" aria-label="New value" placeholder="Pick or type a genre"><button class="b go" id="bg">Apply</button></span>
+ <span class="ch"><label for="bw">Change</label><select id="bw"><option value="genre">Genre</option><option value="country">Origin</option><option value="ok">Confirm what’s suggested</option><option value="own">I own these</option><option value="unown">I don’t own these</option><option value="pd">Played</option><option value="hot">Popular</option><option value="set">Add to set list</option><option value="hide">Hide</option></select><input id="bv" list="dg" aria-label="New value" placeholder="Pick or type a genre"><button class="b go" id="bg">Apply</button></span>
  <button class="b" id="bu" hidden>Undo</button><button class="b" id="bx2">Done</button></div>
 <dialog id="set"><div id="shd"><h2>Sources</h2><button class="b mo" id="sx1">Done</button></div>
- <div class="mo"><p id="syn"></p><div class="act"><button class="b go" id="sy2">Get latest songs</button></div></div>
+ <div class="mo"><p id="syn"></p><div class="act"><button class="b go" id="sy2">Get latest songs</button><button class="b" id="ad2">Add songs</button></div></div>
  <div class="dk"><h3>Use it on your phone</h3><div class="qr"><img src="phone.svg" alt="QR code that opens this site" width="150" height="150"><p>Point your phone’s camera at this code, then follow the steps on your phone.</p></div></div>
  <h3>Phone password</h3><p id="pwm" role="status">Set a password so you can sign in on your phone without an email.</p><form id="pwf"><input id="pwe" name="email" type="email" autocomplete="username" readonly aria-label="Your email"><div class="act" style="margin:8px 0 0"><input id="pwn" name="password" type="password" autocomplete="new-password" minlength="10" required placeholder="New password, 10 or more characters" aria-label="New password" style="flex:1 1 240px;width:auto"><button class="b go" id="pwb">Save password</button></div><label class="ck"><input type="checkbox" id="pws">Show password</label></form>
  <div class="act"><button class="b go" id="spc">Connect Spotify</button><button class="b" id="out">Sign out</button></div><details id="pld"><summary>Spotify playlists</summary><div id="pls"></div></details>
  <label for="plu" style="margin-top:12px;display:block">Add a playlist link from Spotify</label>
  <input id="plu" placeholder="https://open.spotify.com/playlist/…"><div class="act"><button class="b" data-add="salsa">Add as salsa</button><button class="b" data-add="bachata">Add as bachata</button></div>
- <p class="mo" id="spn">You don’t need Spotify connected here. Your songs come from your computer’s last sync. Connect it only if you want “Playing” or to sync from this phone.</p><h3 class="dk">Serato</h3><div class="dk"><p id="ser"></p>
+ <p class="mo" id="spn">You don’t need Spotify connected here. Your songs come from your computer’s last sync. Connect it only if you want “Playing” or to sync from this phone.</p><label for="sye" style="display:block;margin-top:14px">Sync Spotify by itself while the app is open</label><select id="sye"><option value="1">Every hour</option><option value="2">Every 2 hours</option><option value="6">Every 6 hours</option><option value="0">Only when I press Sync</option></select><p style="margin-top:6px">It also syncs when you open the app, if the last sync is older than that.</p><h3 class="dk">Apple Music or iTunes on this computer</h3><div class="dk"><p id="itm">Marks the songs you own and fills in missing BPMs. In the Music app choose File, Library, Export Library, then pick that file here. Nothing in Apple Music changes.</p><input type="file" id="itf" accept=".xml" aria-label="Choose your exported music library file"></div><h3 class="dk">Serato</h3><div class="dk"><p id="ser"></p>
  <p>To refresh: choose your <b>Music › _Serato_</b> folder. The app reads BPM, notes and play counts and changes nothing in Serato.</p>
  <input type="file" id="sf" webkitdirectory multiple aria-label="Choose Serato folder"></div><p class="mo">To read new Serato details, open this site on the computer that has Serato.</p>
  <h3>Backup</h3><p id="bkm">Download everything you have tagged, or load a backup file.</p><div class="act"><button class="b" id="ex">Download backup</button></div><input type="file" id="bk" accept=".json" aria-label="Load a backup file">
  <div class="act"><button class="b go" id="sx">Done</button></div></dialog>
+<dialog id="addd"><div id="ahd"><h2>Add songs</h2><button class="b" id="adx">Done</button></div>
+ <form id="adf"><input id="adq" type="search" placeholder="Song and artist, or paste a Spotify or Shazam link" aria-label="Find a song on Spotify" enterkeyhint="search"><button class="b go">Search Spotify</button></form><div id="adr" role="status"></div>
+ <h3>New from Shazam</h3><div id="adi"></div>
+ <h3>Not on Spotify?</h3><p>Add a file or record you own by typing it in.</p><form id="adm"><input id="amt" placeholder="Song title" aria-label="Song title" required maxlength="120"><input id="ama" placeholder="Artist" aria-label="Artist" required maxlength="120"><button class="b" value="s">Add as salsa</button><button class="b" value="b">Add as bachata</button></form>
+ <p>To add a whole playlist, use Sources.</p></dialog>
 <datalist id="da"></datalist><datalist id="dg"></datalist><datalist id="dc"></datalist>
 <script>
 {
@@ -196,7 +212,7 @@ const fits=(a,b)=>{const x=CAM[a],y=CAM[b];if(!x||!y)return false;const n=parseI
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 
 let lib=store.get('lib',{t:[],at:0,hid:0}),PL=[],SKIP=[],plOk=false,SE={},seAt='',TG={},AC={},tgOk=false,acOk=false,db=null,mcp=null,sel=null,limit=120,last=null,busy=false,shown=[],artSrc=null,EX={},FD={rows:{},artists:{}};
-let F=Object.assign({f:'all',q:'',g:'',c:'',p:'',so:'name',k:'',i:[],ia:false,sg:false,m:'',a:'',h:false,r:false,b:false,s:false,lo:0,hi:0},store.get('fil',{}));
+let F=Object.assign({f:'all',q:'',g:'',c:'',p:'',so:'name',k:'',i:[],ia:false,sg:false,m:'',a:'',h:false,r:false,b:false,s:false,bp:0,o:'',d:false},store.get('fil',{}));
 let sayT;const say=(m,bad)=>{const e=$('msg');e.textContent=m;e.className=(bad?'bad ':'')+(m?'up':'');clearTimeout(sayT);sayT=setTimeout(()=>e.classList.remove('up'),bad?7000:3500)};
 const PH=matchMedia('(max-width:760px),(max-height:500px)');
 
@@ -205,12 +221,19 @@ const plOf=t=>PL.filter(p=>t.p.includes(p.uri));
 // Every playlist named "Salsa - Something" is a sound filter called "Something".
 const SND=/^\s*salsa\s*[-–—]\s*(\S.*?)\s*$/i;
 const sndN=p=>{const m=SND.exec(p.name);return m?m[1][0].toUpperCase()+m[1].slice(1):''};
-const sounds=()=>PL.filter(p=>sndN(p)).sort((x,y)=>sndN(x).localeCompare(sndN(y)));
+// Instruments you mark on a song. One that already has a "Salsa - ..." playlist shares its name; the rest get a filter of their own once used.
+const INST=['Piano','Trumpet','Trombone','Sax','Flute','Violin','Guitar','Tres','Bass','Congas','Bongó','Timbales','Vibes','Coro'];
+const tagI=t=>TG[t.id]?.inst||[],plS=()=>PL.filter(p=>sndN(p)),one=x=>norm(x).replace(/s$/,'');
+const instAll=()=>{const n=plS().map(sndN);return[...n,...INST.filter(i=>!n.some(x=>one(x)===one(i)))]};
+let iuC=null;const instUsed=()=>{if(!iuC){const n=new Set(plS().map(sndN));iuC=new Set();for(const k in TG)(TG[k].inst||[]).forEach(i=>n.has(i)||iuC.add(i))}return iuC};
+const sounds=()=>[...plS(),...[...instUsed()].map(i=>({uri:'inst:'+i,name:'Salsa - '+i}))].sort((x,y)=>sndN(x).localeCompare(sndN(y)));
+const sName=u=>u.startsWith('inst:')?u.slice(5):sndN(PL.find(p=>p.uri===u)||{name:''});
+const instOf=t=>[...new Set([...plOf(t).map(sndN).filter(Boolean),...tagI(t)])];
 // Suggested sounds: words in the notes, plus any playlist whose entry carries sug:"Guitar". Shown only when asked for.
 const NW=[[/\bpiano\b|\bkeyboard\b/,'piano'],[/\btrumpet/,'trumpet'],[/\btrombone/,'trombone'],[/\bguitar|\btres (cubano|solo)/,'guitar'],[/\bflute|\bflauta/,'woodwind'],[/\bsax/,'sax'],[/\b(conga|bongo|bata|tima?ba?\w*l\w*)\b/,'percussion'],[/\bdescarga/,'descarga'],[/\bhorns?\b|\bbrass\b/,'brass'],[/\bxylo|\bvibes solo|\bvibraphone/,'xylo']];
 const nc={};const noteW=t=>{const x=(SE[t.id]?.n||'')+' '+(TG[t.id]?.note||'');return nc[x]??=NW.filter(([w])=>w.test(norm(x))).map(w=>w[1])};
 const sugg=(t,p)=>{if(t.p.includes(p.uri))return false;const n=norm(sndN(p));return noteW(t).some(w=>w==='sax'?n==='sax':n.includes(w))||PL.some(q=>q.sug&&norm(q.sug)===n&&t.p.includes(q.uri))};
-const hasS=(t,u)=>t.p.includes(u)||(F.sg&&sugg(t,PL.find(p=>p.uri===u)||{name:'',uri:''}));
+const hasS=(t,u)=>t.p.includes(u)||tagI(t).includes(sName(u))||(F.sg&&sugg(t,PL.find(p=>p.uri===u)||{name:'',uri:''}));
 // A mixed playlist such as Shazams carries pick:{songId:'s'|'b'|1|0}: salsa, bachata, already sorted elsewhere, or leave out.
 const fam=t=>plOf(t).some(p=>p.fam==='bachata'||p.pick?.[t.id]==='b')||t.fm==='b'?'bachata':'salsa';
 // Suggested genres: first the style shared by all your sorted songs by that artist (two or more), then general knowledge in know.js.
@@ -235,22 +258,32 @@ const flame=t=>{const h=hot(t),m=maybe(t);return`<button class="f${m?' sg':''}" 
 // EX holds BPM and key from an old Spotify export: {songId:[bpm,key]}. Used only where you and Serato have nothing.
 const keyS=t=>TG[t.id]?.key?{v:TG[t.id].key,ok:1,src:'Set by you'}:EX[t.id]?.[1]?{v:EX[t.id][1],src:'Spotify’s guess from your old export. Pick a key to correct it.'}:FD.rows[t.id]?.[1]?{v:FD.rows[t.id][1],src:'Estimate from AcousticBrainz. Pick a key to correct it.'}:{v:'',src:'Not set yet'};
 const key=t=>keyS(t).v;
-const country=t=>songC(t)||artC(t).v;
+// One origin per song: the artist's, unless a song was given its own before the two were merged.
+const origin=t=>songC(t)?{v:songC(t),ok:1,src:'Set by you'}:artC(t),country=t=>origin(t).v;
+// Songs already played tonight, kept with the time so every device agrees. Uncheck all clears it.
+let PD=store.get('pld',{}),pdOld=null;const done=t=>!!PD[t.id],doneN=()=>Object.keys(PD).length;
+const putPd=o=>{PD=o;store.set('pld',PD);if(db&&plOk)db.doc('config/played').set({ids:PD}).catch(e=>say('Could not save the played marks: '+e.message,1))};
+const setDone=(t,on)=>{const o={...PD};if(on)o[t.id]=Date.now();else delete o[t.id];pdOld=null;putPd(o);document.querySelectorAll('[data-pd]').forEach(b=>{if(b.dataset.pd!==t.id)return;b.setAttribute('aria-pressed',on);b.closest('.r')?.classList.toggle('pdd',on)});if(F.d)soon();else pdBar();say(on?t.n+' marked as played.':t.n+' unchecked.')};
+const pdB=(t,big)=>`<button class="${big?'b':'pd'}" data-pd="${esc(t.id)}" aria-pressed="${done(t)}" ${big?'':`aria-label="Played: ${esc(t.n)}" title="Mark as played tonight"`}>${big?'✓ Played':'<i>✓</i>'}</button>`;
+const pdBar=()=>{const n=doneN();$('fd').hidden=!n;$('fd').setAttribute('aria-pressed',F.d);$('fd').textContent=F.d?'Played songs hidden ('+n+')':'Hide played ('+n+')';$('pc').hidden=!n&&!pdOld;$('pc').textContent=n?'Uncheck all played':'Undo uncheck'};
+const clearPd=()=>{if(doneN()){pdOld=PD;putPd({});say('All songs unchecked, ready for the next set.')}else if(pdOld){putPd(pdOld);pdOld=null;say('Played marks are back.')}F.d=false;draw();setP()};
+// Files you own: your own tick wins, then your Apple Music / iTunes library file.
+let IT={};const owned=t=>TG[t.id]?.owned??!!IT[t.id]?.o;
 // Another copy of the same recording (same title and artist, length within 3 seconds) can lend its BPM.
 let dup=null;const dkc={},dk=t=>dkc[t.id]??=norm(t.n.replace(/\s-\s[^-]*remaster[^-]*$/i,''))+'|'+(t.a[0]?.id||'');
-const twin=t=>{if(!dup){dup={};lib.t.forEach(x=>{if(TG[x.id]?.bpm||SE[x.id]?.b||EX[x.id]?.[0])(dup[dk(x)]??=[]).push(x)})}return dup[dk(t)]?.find(x=>x.id!==t.id&&x.ms&&Math.abs(x.ms-t.ms)<=3000)};
+const twin=t=>{if(!dup){dup={};lib.t.forEach(x=>{if(TG[x.id]?.bpm||SE[x.id]?.b||IT[x.id]?.b||EX[x.id]?.[0])(dup[dk(x)]??=[]).push(x)})}return dup[dk(t)]?.find(x=>x.id!==t.id&&x.ms&&Math.abs(x.ms-t.ms)<=3000)};
 function bpm(t){const m=TG[t.id]?.bpm;if(m)return{v:m,src:'Set by you'};
- const s=SE[t.id]?.b,x=EX[t.id]?.[0],tw=s||x||t.b?null:twin(t),f=FD.rows[t.id]?.[0],r=s||x||t.b||(tw?0:f);if(!r)return tw?{v:bpm(tw).v,src:'Copied from another copy of this song in your library'}:{v:0,src:'No BPM found'};
- const est=!(s||x||t.b),w=est?'AcousticBrainz':s?'Serato':x?'Spotify (your old export)':'Spotify',g=norm(genre(t).v);
+ const s=SE[t.id]?.b,x=IT[t.id]?.b||EX[t.id]?.[0],tw=s||x||t.b?null:twin(t),f=FD.rows[t.id]?.[0],r=s||x||t.b||(tw?0:f);if(!r)return tw?{v:bpm(tw).v,src:'Copied from another copy of this song in your library'}:{v:0,src:'No BPM found'};
+ const est=!(s||x||t.b),w=est?'AcousticBrainz':s?'Serato':IT[t.id]?.b?'your Apple Music library':x?'Spotify (your old export)':'Spotify',g=norm(genre(t).v);
  if(fam(t)==='salsa'&&r<115&&!/cha cha|bolero|not salsa|boogaloo/.test(g))return{v:Math.round(r*2),src:w+' says '+Math.round(r)+', doubled to salsa count'+(est?'. An estimate, so check it by ear':''),est};
  return{v:Math.round(r),src:'From '+w+(est?'. An estimate, so check it by ear':''),est}}
-const review=t=>!(genre(t).ok&&(artC(t).ok));
+const review=t=>!(genre(t).ok&&origin(t).ok);
 
 // Ask: what the last request understood, and which songs it chose. SM/SX: select mode and the songs ticked.
 let qt,AK=null,SM=false,SX=new Set(),ux=null;
-const askFn=window.makeAsk({CAM,fits,tracks:()=>lib.t,bpm:t=>bpm(t).v,est:t=>bpm(t).est,genre,country,songC,key,fam,hot,maybe:t=>maybe(t),plays:t=>SE[t.id]?.p||0,note:t=>(SE[t.id]?.n||'')+' '+(TG[t.id]?.note||''),owned:t=>!!TG[t.id]?.owned,sounds:()=>sounds().map(p=>({name:sndN(p),uri:p.uri})),hasS:(t,u)=>hasS(t,u),inSet:id=>inSet(id),hidden:t=>!!TG[t.id]?.hide,ref:()=>by(sel)||by(lastSel)||(c=>c&&by(c.ids[c.ids.length-1]))(cur())});
+const askFn=window.makeAsk({CAM,fits,tracks:()=>lib.t,bpm:t=>bpm(t).v,est:t=>bpm(t).est,genre,country,songC,key,fam,hot,maybe:t=>maybe(t),plays:t=>SE[t.id]?.p||0,note:t=>(SE[t.id]?.n||'')+' '+(TG[t.id]?.note||''),owned,sounds:()=>sounds().map(p=>({name:sndN(p),uri:p.uri})),hasS:(t,u)=>hasS(t,u),inSet:id=>inSet(id),hidden:t=>!!TG[t.id]?.hide||(!!TG&&done(t)),ref:()=>by(sel)||by(lastSel)||(c=>c&&by(c.ids[c.ids.length-1]))(cur())});
 let lastSel=null;const EXA=['Smooth romántica around 180','Popular bachata from the DR','Salsa dura with trombone','Something faster after this one','Timba I haven’t played yet','Surprise me with 5 songs'];
-const blank=()=>({f:'all',q:'',g:'',c:'',p:'',k:'',a:'',i:[],ia:false,sg:F.sg,m:'',so:F.so,h:false,r:false,b:false,s:false,lo:0,hi:0});
+const blank=()=>({f:'all',q:'',g:'',c:'',p:'',k:'',a:'',i:[],ia:false,sg:F.sg,m:'',so:F.so,h:false,r:false,b:false,s:false,bp:0,o:'',d:F.d});
 function askHelp(top){$('ask').hidden=false;$('ask').innerHTML='<p>'+esc(top)+'</p><div class="ex">'+EXA.map(x=>`<button data-ex="${esc(x)}">${esc(x)}</button>`).join('')+'</div>';$('list').scrollTop=0}
 function runAsk(text){if(PH.matches)$('q').blur();text=text.trim();clearTimeout(qt);if(!text){AK=null;F.q='';draw();askHelp('Ask in your own words. Mix a style, tempo, country, sound, key or a word from your notes.');return}
  AK=null;const R=askFn(text);$('q').value=text;
@@ -267,36 +300,35 @@ function filt(skip){const q=norm(F.q),ar=norm(F.a),mb=F.m&&by(F.m)?bpm(by(F.m)).
  if(AK&&!AK.m.has(t.id))return 0;
  if(mb&&!(bpm(t).v&&Math.abs(bpm(t).v-mb)<=5))return 0;
  if(ar&&!t.a.some(a=>norm(a.n).includes(ar)))return 0;
- if(F.f!=='all'&&fam(t)!==F.f)return 0;if(F.p&&F.p!=='#h'&&!t.p.includes(F.p))return 0;if(F.i.length&&!F.i[F.ia?'every':'some'](u=>hasS(t,u)))return 0;if(F.s&&!SE[t.id])return 0;if(F.h&&!hot(t)&&!maybe(t))return 0;if(F.b&&bpm(t).v)return 0;if(!!TG[t.id]?.hide!==(F.p==='#h'))return 0;if(F.r&&!review(t))return 0;
+ if(F.f!=='all'&&fam(t)!==F.f)return 0;if(F.p&&F.p!=='#h'&&!t.p.includes(F.p))return 0;if(F.i.length&&!F.i[F.ia?'every':'some'](u=>hasS(t,u)))return 0;if(F.s&&!SE[t.id])return 0;if(F.h&&!hot(t)&&!maybe(t))return 0;if(F.b&&bpm(t).v)return 0;if(!!TG[t.id]?.hide!==(F.p==='#h'))return 0;if(F.r&&!review(t))return 0;if(F.d&&done(t))return 0;if(F.o&&owned(t)!==(F.o==='y'))return 0;
  if(F.g&&(F.g==='-'?genre(t).v:genre(t).v!==F.g))return 0;if(F.c&&(F.c==='-'?country(t):country(t)!==F.c))return 0;
  if(F.k&&(F.k==='-'?key(t):F.k[0]==='~'?!fits(F.k.slice(1),key(t)):key(t)!==F.k))return 0;
  if(q&&!norm(t.n+' '+t.a.map(a=>a.n).join(' ')+' '+t.al+' '+(SE[t.id]?.n||'')+' '+(TG[t.id]?.note||'')).includes(q))return 0;
- if(!skip&&F.hi){const b=bpm(t).v;if(b<F.lo||b>=F.hi)return 0}return 1})}
+ if(!skip&&F.bp){const b=bpm(t).v;if(!b||Math.abs(b-F.bp)>5)return 0}return 1})}
 const cmp={name:(a,b)=>a.n.localeCompare(b.n),artist:(a,b)=>(a.a[0]?.n||'').localeCompare(b.a[0]?.n||'')||a.n.localeCompare(b.n),bpm:(a,b)=>(bpm(a).v||999)-(bpm(b).v||999),key:(a,b)=>keyN(key(a))-keyN(key(b))||(bpm(a).v||999)-(bpm(b).v||999),plays:(a,b)=>(SE[b.id]?.p||0)-(SE[a.id]?.p||0)||a.n.localeCompare(b.n)};
 function opts(el,first,vals,cur){const c={};vals.forEach(v=>c[v||'-']=(c[v||'-']||0)+1);if(cur&&!c[cur])c[cur]=0;
  el.innerHTML='<option value="">'+first+'</option>'+Object.keys(c).filter(k=>k!=='-').sort().map(k=>`<option value="${esc(k)}">${esc(k)} (${c[k]})</option>`).join('')+(c['-']?`<option value="-">Not set (${c['-']})</option>`:'');el.value=cur}
-const rowH=t=>{const g=genre(t),sc=songC(t),ac=artC(t),b=bpm(t),nt=[TG[t.id]?.note,SE[t.id]?.n].filter((x,i,l)=>x&&l.indexOf(x)===i).join(' · '),ky=key(t);
- return`<b>${esc(t.n)}</b><small>${(w=>w?'<span class="why">'+esc(w)+'</span> · ':'')(AK?.m.get(t.id)?.why)}${esc(t.a.map(a=>a.n).join(', '))}${(x=>x.length?' · <i>'+esc(x.join(', '))+' suggested</i>':'')(F.sg?F.i.filter(u=>!t.p.includes(u)&&hasS(t,u)).map(u=>sndN(PL.find(p=>p.uri===u))):[])}${nt?' · <em>'+esc(nt)+'</em>':''}</small>`.replace(/^/,'<div>')+`</div><span class="g ${g.ok?'':'s'}">${esc(g.v||'No genre')}</span><span class="c ${sc||ac.ok?'':'s'}">${esc(sc||ac.v||'No country')}</span><span class="k ${keyS(t).ok?'':'s'}">${ky?esc(ky)+'<small>'+CAM[ky]+'</small>':'–'}</span><span class="n${b.est?' e':''}"${b.est?' title="Estimated BPM. Open the song to check it"':''}>${b.est?'~':''}${b.v||'–'}<small>BPM</small></span>`};
+const len=t=>Math.floor(t.ms/60000)+':'+String(Math.floor(t.ms/1000)%60).padStart(2,'0');
+const rowH=t=>{const g=genre(t),og=origin(t),b=bpm(t),nt=[TG[t.id]?.note,SE[t.id]?.n].filter((x,i,l)=>x&&l.indexOf(x)===i).join(' · '),ky=key(t);
+ return`<b>${esc(t.n)}</b><small>${(w=>w?'<span class="why">'+esc(w)+'</span> · ':'')(AK?.m.get(t.id)?.why)}${esc(t.a.map(a=>a.n).join(', '))}${t.ms?' · '+len(t):''}${(x=>x.length?' · <i>'+esc(x.join(', '))+' suggested</i>':'')(F.sg?F.i.filter(u=>!t.p.includes(u)&&!tagI(t).includes(sName(u))&&hasS(t,u)).map(sName):[])}${nt?' · <em>'+esc(nt)+'</em>':''}</small>`.replace(/^/,'<div>')+`</div><span class="g ${g.ok?'':'s'}">${esc(g.v||'No genre')}</span><span class="c ${og.ok?'':'s'}">${esc(og.v||'No origin')}</span><span class="k ${keyS(t).ok?'':'s'}">${ky?esc(ky)+'<small>'+CAM[ky]+'</small>':'–'}</span><span class="n${b.est?' e':''}"${b.est?' title="Estimated BPM. Open the song to check it"':''}>${b.est?'~':''}${b.v||'–'}<small>BPM</small></span>`};
 // The slider covers 70 to 230 in steps of 10; the first band is everything under 80, the last 220 and up. Its ends mean "no limit".
 $('sc5').innerHTML=Array.from({length:15},(_,i)=>{const v=80+i*10,x=(v-70)/1.6;return`<i class="m" style="left:${x}%"></i><span data-v="${v}" class="${v%20?'o':''}" style="left:${x}%">${v}</span>`}).join('');
-// A range saved from the older 5 BPM slider widens to the nearest tens.
-if(F.hi){F.lo=F.lo<80?1:Math.floor(F.lo/10)*10;F.hi=F.hi>220?999:Math.ceil(F.hi/10)*10}
-function slide(){const a=F.hi?Math.max(70,F.lo):70,b=F.hi?Math.min(230,F.hi):230;if(document.activeElement!==$('lo')||+$('lo').value!==a)$('lo').value=a;$('hi').value=b;
- $('sc5').querySelectorAll('span').forEach(e=>{const v=+e.dataset.v;e.classList.toggle('in',v>=a&&v<=b)});
- $('lo').style.zIndex=a>150?2:1;$('hi').style.zIndex=1;$('slf').style.left=(a-70)/1.6+'%';$('slf').style.right=(230-b)/1.6+'%';
- $('slo').textContent=!F.hi?'All BPMs':a===70?'Under '+b+' BPM':b===230?a+' BPM and up':a+' to '+(b-1)+' BPM'}
-function draw(){dup=og=null;store.set('fil',F);
+// One tempo point: every song within 5 BPM of it. F.bp is 0 when any tempo is fine.
+function slide(){const v=F.bp;if(v&&+$('bp').value!==v)$('bp').value=v;$('sl').classList.toggle('off',!v);$('slf').style.left=v?Math.max(0,(v-5-70)/1.6)+'%':0;$('slf').style.right=v?Math.max(0,(230-v-5)/1.6)+'%':0;
+ $('sc5').querySelectorAll('span').forEach(e=>e.classList.toggle('in',!v||Math.abs(+e.dataset.v-v)<=5));$('slo').innerHTML=v?'<b>'+v+' BPM</b> <small>'+(PH.matches?'':'shows ')+(v-5)+' to '+(v+5)+'</small>':'Any tempo';$('bpd').hidden=$('bpu').hidden=$('bx').hidden=!v}
+const setBp=v=>{F.bp=v?Math.max(60,Math.min(240,v)):0;limit=120;slide()};
+function draw(){dup=og=iuC=null;store.set('fil',F);
  const base=filt(1),bins=Array.from({length:16},()=>[0,0]);base.forEach(t=>{const b=bpm(t).v;if(b)bins[Math.max(0,Math.min(15,Math.floor((b-70)/10)))][fam(t)==='bachata'?1:0]++});
  const mx=Math.max(1,...bins.map(x=>x[0]+x[1]));
- $('tempo').innerHTML=bins.map((x,i)=>{const lo=i?70+i*10:1,hi=i===15?999:80+i*10,n=x[0]+x[1],on=!F.hi||(lo>=F.lo&&hi<=F.hi);return`<button data-lo="${lo}" data-hi="${hi}" class="${on?'':'off'}" aria-label="${i?lo:'under 80'}${i===15?' and up':i?' to '+(hi-1):''} BPM, ${n} songs"><span>${n}</span><i class="ba" style="height:${x[1]/mx*100}%"></i><i style="height:${x[0]/mx*100}%"></i></button>`}).join('');
+ $('tempo').innerHTML=bins.map((x,i)=>{const lo=i?70+i*10:1,hi=i===15?999:80+i*10,n=x[0]+x[1],on=!F.bp||(lo<=F.bp+5&&hi>F.bp-5);return`<button data-lo="${lo}" data-hi="${hi}" class="${on?'':'off'}" aria-label="${i?lo:'under 80'}${i===15?' and up':i?' to '+(hi-1):''} BPM, ${n} songs"><span>${n}</span><i class="ba" style="height:${x[1]/mx*100}%"></i><i style="height:${x[0]/mx*100}%"></i></button>`}).join('');
  slide();
  setP();shown=filt().sort(cmp[F.so]||cmp.name);if(AK&&!AK.srt)shown.sort((a,b)=>AK.m.get(a.id).i-AK.m.get(b.id).i);if(F.h)shown.sort((a,b)=>maybe(a)-maybe(b));{const i=shown.findIndex(t=>t.id===sel);if(i>=0)lastI=i}
  const mo=F.m&&by(F.m);if(mo){const v=bpm(mo).v,d=t=>t===mo?-1:Math.abs(bpm(t).v-v);shown.sort((x,y)=>d(x)-d(y))}
- $('rows').innerHTML=shown.slice(0,limit).map(t=>`<div class="r${SM&&SX.has(t.id)?' sx':''}">${SM?`<button class="ck2" role="checkbox" data-ck="${esc(t.id)}" aria-checked="${SX.has(t.id)}" aria-label="Select ${esc(t.n)}"></button>`:flame(t)}<button class="t${t.id===sel?' on':''}" data-id="${esc(t.id)}">${rowH(t)}</button><button class="mt" data-mt="${esc(t.id)}" ${F.m===t.id?'aria-pressed="true"':''} title="${bpm(t).v?'Show songs within 5 BPM':'No BPM yet. Open the song to add it'}">${bpm(t).v?'BPM Match':'Add BPM'}</button>${addB(t)}</div>`).join('');
+ $('rows').innerHTML=shown.slice(0,limit).map(t=>`<div class="r${SM&&SX.has(t.id)?' sx':''}${done(t)?' pdd':''}">${SM?`<button class="ck2" role="checkbox" data-ck="${esc(t.id)}" aria-checked="${SX.has(t.id)}" aria-label="Select ${esc(t.n)}"></button>`:`<div class="lf">${flame(t)}${pdB(t)}</div>`}<button class="t${t.id===sel?' on':''}" data-id="${esc(t.id)}">${rowH(t)}</button><button class="mt" data-mt="${esc(t.id)}" ${F.m===t.id?'aria-pressed="true"':''} title="${bpm(t).v?'Show songs within 5 BPM':'No BPM yet. Open the song to add it'}">${bpm(t).v?'BPM Match':'Add BPM'}</button>${addB(t)}</div>`).join('');
  mbar();$('more').hidden=shown.length<=limit;$('count').textContent=lib.t.length?shown.length+' of '+lib.t.length+' songs':'';
  opts($('fg'),'All genres',lib.t.map(t=>genre(t).v),F.g);opts($('fc'),'All countries',lib.t.map(country),F.c);
  $('fk').innerHTML='<option value="">All keys</option><option value="-">No key yet</option>'+KEYS.flat().map(k=>`<option value="${k}">${k} · ${CAM[k]}</option>`).join('')+'<optgroup label="Mixes well with">'+KEYS.flat().map(k=>`<option value="~${k}">Mixes with ${k} · ${CAM[k]}</option>`).join('')+'</optgroup>';$('fk').value=F.k;
- $('fp').innerHTML='<option value="">All playlists</option>'+PL.map(p=>`<option value="${esc(p.uri)}">${esc(p.name)}</option>`).join('')+(n=>n||F.p==='#h'?`<option value="#h">Hidden songs (${n})</option>`:'')(lib.t.filter(t=>TG[t.id]?.hide).length);$('fp').value=F.p;
+ $('fp').innerHTML='<option value="">All playlists</option>'+[...PL].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${esc(p.uri)}">${esc(p.name)}</option>`).join('')+(ADD.t.length?`<option value="added">Added one by one (${ADD.t.length})</option>`:'')+(n=>n||F.p==='#h'?`<option value="#h">Hidden songs (${n})</option>`:'')(lib.t.filter(t=>TG[t.id]?.hide).length);$('fp').value=F.p;$('fo').value=F.o;pdBar();
  document.querySelectorAll('#tog [data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===F.f));
  $('fr').setAttribute('aria-pressed',F.r);$('fh').setAttribute('aria-pressed',F.h);$('fb').setAttribute('aria-pressed',F.b);$('fs').setAttribute('aria-pressed',F.s);$('so').value=F.so;if(document.activeElement!==$('q'))$('q').value=AK?AK.text:F.q;
  if(document.activeElement!==$('fa'))$('fa').value=F.a;
@@ -304,36 +336,59 @@ function draw(){dup=og=null;store.set('fil',F);
  const sl=sounds();if(plOk&&F.i.some(u=>!sl.some(p=>p.uri===u)))F.i=F.i.filter(u=>sl.some(p=>p.uri===u));
  const sc={};let sn=0;lib.t.forEach(t=>{let y=0;sl.forEach(p=>{if(sugg(t,p)){sc[p.uri]=(sc[p.uri]||0)+1;y=1}});sn+=y});
  $('sgb').hidden=!sn;$('sgb').setAttribute('aria-pressed',F.sg);$('sgb').textContent=F.sg?'Suggestions on':'Include suggestions ('+sn+' songs)';
- $('snw').hidden=!sl.length;$('snd').innerHTML=sl.map(p=>`<button data-u="${esc(p.uri)}" aria-pressed="${F.i.includes(p.uri)}">${esc(sndN(p))}<small>${(n=>n+(F.sg&&sc[p.uri]?' + '+sc[p.uri]:''))(lib.t.filter(t=>t.p.includes(p.uri)).length)}</small></button>`).join('');
+ $('snw').hidden=!sl.length;$('snd').innerHTML=sl.map(p=>`<button data-u="${esc(p.uri)}" aria-pressed="${F.i.includes(p.uri)}">${esc(sndN(p))}<small>${(n=>n+(F.sg&&sc[p.uri]?' + '+sc[p.uri]:''))(lib.t.filter(t=>t.p.includes(p.uri)||tagI(t).includes(sndN(p))).length)}</small></button>`).join('');
  $('sna').hidden=F.i.length<2;$('sna').textContent=F.ia?'Songs with all of these':'Songs with any of these';
- const ch=[];if(mo)ch.push(['m','Within 5 BPM of '+mo.n+' ('+bpm(mo).v+')']);if(F.a)ch.push(['a',F.a]);if(F.g)ch.push(['g',F.g==='-'?'No genre':F.g]);if(F.c)ch.push(['c',F.c==='-'?'No country':F.c]);if(F.k)ch.push(['k',F.k==='-'?'No key yet':F.k[0]==='~'?'Mixes with '+F.k.slice(1):'Key '+F.k]);if(F.p)ch.push(['p',F.p==='#h'?'Hidden songs':PL.find(p=>p.uri===F.p)?.name||'Playlist']);
- F.i.forEach(u=>{const p=PL.find(p=>p.uri===u);if(p)ch.push(['i:'+u,sndN(p)])});
+ const ch=[];if(mo)ch.push(['m','Within 5 BPM of '+mo.n+' ('+bpm(mo).v+')']);if(F.a)ch.push(['a',F.a]);if(F.g)ch.push(['g',F.g==='-'?'No genre':F.g]);if(F.c)ch.push(['c',F.c==='-'?'No country':F.c]);if(F.k)ch.push(['k',F.k==='-'?'No key yet':F.k[0]==='~'?'Mixes with '+F.k.slice(1):'Key '+F.k]);if(F.o)ch.push(['o',F.o==='y'?'Songs I own':'Hiding songs I own']);if(F.p)ch.push(['p',F.p==='#h'?'Hidden songs':F.p==='added'?'Added one by one':PL.find(p=>p.uri===F.p)?.name||'Playlist']);
+ F.i.forEach(u=>{const n=sName(u);if(n)ch.push(['i:'+u,n])});
  $('chips').hidden=!ch.length;$('chips').innerHTML=ch.map(([k,v])=>`<button data-x="${k}" aria-label="Remove filter ${esc(v)}">${esc(v)}</button>`).join('');$('ft').textContent='Filters'+(ch.length?' ('+ch.length+')':'');
- $('bx').hidden=!F.hi;$('clr').hidden=!(AK||F.q||F.g||F.c||F.p||F.k||F.a||F.h||F.b||F.m||F.i.length||F.r||F.s||F.hi||F.f!=='all');
+ $('clr').hidden=!(AK||F.q||F.g||F.c||F.p||F.k||F.a||F.h||F.b||F.m||F.i.length||F.r||F.s||F.bp||F.o||F.f!=='all');
+ $('fsp').hidden=!F.q||!!AK;$('fsp').textContent='Search Spotify for “'+F.q+'”';
  $('empty').hidden=shown.length>0;$('empty').textContent=lib.t.length?F.q&&!AK?'No title, artist or note has those words. Press Ask to search by style, tempo, country and more.':'No songs match these filters. Clear filters to see everything.':busy?'Reading your playlists from Spotify…':'No songs yet. Press Sync Spotify to read your playlists.'}
 let dq,lastI=0;const soon=()=>{clearTimeout(dq);dq=setTimeout(draw,60)};
 const by=id=>lib.t.find(t=>t.id===id);
 
-function panel(){const t=by(sel),p=$('pan');p.hidden=!t;setP();if(!t)return;const g=genre(t),ac=artC(t),b=bpm(t),s=SE[t.id],dis=tgOk&&acOk?'':'disabled';
- const ky=key(t),near=b.v?lib.t.filter(x=>x.id!==t.id&&fam(x)===fam(t)&&x.a[0]?.id!==t.a[0]?.id&&bpm(x).v&&Math.abs(bpm(x).v-b.v)<=b.v*.03).sort((x,y)=>fits(ky,key(y))-fits(ky,key(x))||(genre(y).v===g.v)-(genre(x).v===g.v)||Math.abs(bpm(x).v-b.v)-Math.abs(bpm(y).v-b.v)).slice(0,6):[];
- const m=Math.floor(t.ms/60000),sc=String(Math.floor(t.ms/1000)%60).padStart(2,'0');
- p.innerHTML=`<div class="act" style="margin-top:0"><button class="b" id="x">Close</button><a class="b" style="display:inline-flex;align-items:center;text-decoration:none" href="https://open.spotify.com/track/${esc(t.id)}" target="_blank" rel="noopener">Open in Spotify</a><button class="b" id="ph" aria-pressed="${hot(t)}" ${dis}>${FL}Popular</button><button class="b" id="hd" ${dis}>${TG[t.id]?.hide?'Bring back':'Hide song'}</button><button class="b" id="as" aria-pressed="${inSet(t.id)}">${inSet(t.id)?'In set list':'Add to set list'}</button></div>
- <h2>${esc(t.n)}</h2><p>${esc(t.a.map(a=>a.n).join(', '))}<br>${esc(t.al)} · ${m}:${sc}</p>
- <div class="two"><div><label for="eb">Dance BPM</label><input id="eb" type="number" inputmode="numeric" min="40" max="260" value="${b.v||''}" placeholder="–" ${dis}></div>
+// ---- Which way next: songs that raise, hold or lower the energy, using tempo, your 1 to 5 rating, your notes, key and instruments.
+let NPM=false,BR=null,EN='hold';
+const UP=/\b(energy|hype|banger|explosive|intense|fire|powerful|peak|fast|climax|party)\b/,DN=/\b(smooth|chill|easy|soft|mellow|calm|relax\w*|suave|gentle|slow|reset|breather)\b/;
+const noteOf=t=>norm((SE[t.id]?.n||'')+' '+(TG[t.id]?.note||''));
+function recs(t,dir,n=6){const v=bpm(t).v;if(!v)return null;const k=key(t),g=genre(t).v,en=TG[t.id]?.energy||0,I=instOf(t),d1=dir==='up'?1:dir==='down'?-1:0,ideal=v*(1+d1*.045),A=t.a[0]?.id,seen=new Set([dk(t)]),cnt={},c=cur();
+ return lib.t.flatMap(x=>{if(x.id===t.id||TG[x.id]?.hide||done(x)||fam(x)!==fam(t)||x.a[0]?.id===A||c?.ids.includes(x.id))return[];const b=bpm(x);if(!b.v)return[];const d=b.v-v,e=TG[x.id]?.energy||0,de=en&&e?e-en:0;
+  if(!(d1?(d1*d>=2&&d1*d<=v*.1)||(d1*de>0&&Math.abs(d)<=6):Math.abs(d)<=5))return[];
+  let p=2-Math.min(2,Math.abs(b.v-ideal)/5);const w=[d?(d>0?'+':'−')+Math.abs(d)+' BPM':'Same BPM'];if(de)p+=d1?d1*de*1.500:-Math.abs(de);if(e)w.push('energy '+e+' of 5');
+  if(fits(k,key(x))){p+=1.500;w.push('keys fit')}if(d1){const nt=noteOf(x),u=UP.test(nt),l=DN.test(nt);if(d1>0?u:l){p+=1.200;w.push('your note agrees')}if(d1>0?l:u)p-=1.200}
+  const J=instOf(x),sh=J.filter(i=>I.includes(i));p+=Math.min(1.200,sh.length*.6);if(J.length)w.push(J.slice(0,3).join(', '));if(genre(x).v&&genre(x).v===g){p+=1;w.push(g)}else if(genre(x).v)w.push(genre(x).v);
+  if(hot(x)){p+=1.500;w.push('popular')}else if(maybe(x))p+=.7;if(b.est)p-=.6;p+=Math.min(1,(SE[x.id]?.p||0)/4);return{t:x,p,w}}).sort((x,y)=>y.p-x.p).filter(x=>{const z=dk(x.t);if(seen.has(z))return false;seen.add(z);const a=x.t.a[0]?.id;return(cnt[a]=(cnt[a]||0)+1)<2}).slice(0,n)}
+const mini=(t,why)=>{const b=bpm(t);return`<div class="mr${done(t)?' pdd':''}"><button class="so" data-go="${esc(t.id)}"><b>${esc(t.n)}</b><small>${esc(t.a.map(a=>a.n).join(', '))} · ${len(t)}</small>${why?`<small class="why">${esc(why)}</small>`:''}</button><span class="sv">${b.est?'~':''}${b.v||'–'}<small>${esc(key(t))||'&nbsp;'}</small></span>${addB(t)}</div>`};
+const recH=t=>{const R=recs(t,EN);return!R?'<p>This song has no BPM yet. Tap the tempo below and suggestions will appear.</p>':R.length?R.map(x=>mini(x.t,x.w.join(' · '))).join(''):'<p>Nothing fits that right now. Try Hold steady, or uncheck played songs.</p>'};
+const enH=t=>`<h3>Where is the energy going?</h3><div class="en" role="group" aria-label="Energy direction">${[['down','Bring it down'],['hold','Hold steady'],['up','Lift it up']].map(([k,l])=>`<button data-en="${k}" aria-pressed="${EN===k}">${l}</button>`).join('')}</div><div id="rcs">${recH(t)}</div>`;
+// Background text: about.js for well known artists and styles, plus what your own library shows.
+const AB=(()=>{const o={};for(const k in window.ABOUT?.a||{})k.split(';').forEach(n=>o[norm(n)]=window.ABOUT.a[k]);return o})(),GH=window.ABOUT?.g||{};
+const songsBy=id=>lib.t.filter(t=>t.a.some(a=>a.id===id));
+const artStat=(a,l=songsBy(a.id))=>{const c={};l.forEach(t=>{const g=genre(t).v;if(g)c[g]=(c[g]||0)+1});const g=Object.keys(c).sort((x,y)=>c[y]-c[x]).slice(0,2),b=l.map(t=>bpm(t).v).filter(Boolean).sort((x,y)=>x-y),o=l.map(country).find(Boolean);return l.length+' song'+(l.length>1?'s':'')+' in your library'+(g.length?', mostly '+g.join(' and '):'')+(b.length>1?', from '+b[0]+' to '+b[b.length-1]+' BPM':'')+(o?'. Origin: '+o:'')+'.'};
+const artH=a=>`${AB[norm(a.n)]?`<p>${esc(AB[norm(a.n)])}</p>`:''}<p>${esc(artStat(a))}</p><p><a href="https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(a.n+' musician')}" target="_blank" rel="noopener">Look up on Wikipedia</a></p>`;
+const real=t=>/^\w{22}$/.test(t.id);
+function panel(){const t=by(sel),p=$('pan');p.hidden=!t&&!NPM;setP();brD();if(p.hidden)return;
+ if(!t){p.innerHTML=npNone();return}
+ const g=genre(t),og=origin(t),b=bpm(t),s=SE[t.id],dis=tgOk&&acOk?'':'disabled',ky=key(t),pI=plOf(t).map(sndN).filter(Boolean),tI=tagI(t),ad=ADD.t.some(x=>x.id===t.id);
+ const nt=`<label for="en" class="nl">Solos and notes</label><textarea id="en" rows="${NPM?3:5}" placeholder="Trumpet solo at 2:10, piano solo, long intro…" ${dis}>${esc(TG[t.id]?.note||'')}</textarea><div class="src" id="ns">Saves as you type.</div>`;
+ const ins=`<h3>Featured instruments</h3><div class="ins" role="group" aria-label="Featured instruments">${instAll().map(i=>`<button data-in="${esc(i)}" aria-pressed="${pI.includes(i)||tI.includes(i)}" ${pI.includes(i)?'disabled title="From your Spotify playlist"':dis}>${esc(i)}</button>`).join('')}</div>`;
+ p.innerHTML=`<div class="act" style="margin-top:0"><button class="b" id="x">Close</button>${real(t)&&!NPM?'<button class="b go" id="ply">Play</button>':''}${pdB(t,1)}<button class="b" id="as" aria-pressed="${inSet(t.id)}">${inSet(t.id)?'In set list':'Add to set list'}</button><button class="b" id="ph" aria-pressed="${hot(t)}" ${dis}>${FL}Popular</button>${real(t)?`<a class="b" style="display:inline-flex;align-items:center;text-decoration:none" href="https://open.spotify.com/track/${esc(t.id)}" target="_blank" rel="noopener">Open in Spotify</a>`:''}<button class="b" id="hd" ${dis}>${TG[t.id]?.hide?'Bring back':'Hide song'}</button>${ad?'<button class="b" id="arm">Remove from library</button>':''}</div>
+ ${NPM?'<p style="color:var(--brass);font-weight:650;margin:0 0 2px">Now playing on Spotify</p>':''}<h2>${esc(t.n)}</h2><p>${t.a.map(a=>`<button class="lnk" data-art="${esc(a.id)}">${esc(a.n)}</button>`).join(', ')}<br>${esc(t.al)}${t.al?' · ':''}${len(t)}</p>
+ ${NPM?`<div id="np"><form class="npq" id="npf"><input id="npq" placeholder="Ask about this song or what to play next" aria-label="Ask about this song" enterkeyhint="search" autocomplete="off"><button class="b go">Ask</button></form><div id="npa" role="status"></div><div class="ins" id="npx" style="margin-top:8px">${['Something faster after this one','Same style but slower','Same key, popular','Who is this artist?','History of this style'].map(x=>`<button data-aq="${x}">${x}</button>`).join('')}</div>${enH(t)}${ins}${nt}</div>`:''}
+ <div class="two" style="margin-top:14px"><div><label for="eb">Dance BPM</label><input id="eb" type="number" inputmode="numeric" min="40" max="260" value="${b.v||''}" placeholder="–" ${dis}></div>
  <div><label for="ek">Key</label><select id="ek" ${dis}><option value="">Not set</option>${KEYS.map(p=>p.map(k=>`<option value="${k}" ${k===ky?'selected':''}>${k} · ${CAM[k]}</option>`).join('')).join('')}</select></div></div>
  <div class="act" style="margin:8px 0 0"><button class="b go" id="mp">BPM Match</button><button class="b" id="tap" ${dis} title="Or press the space bar on the beat">Tap tempo</button><button class="b" id="hf" ${dis}>Half</button><button class="b" id="db" ${dis}>Double</button></div><div class="src"><span id="bs">${esc(b.src)}</span><br>Key: <span id="ks">${esc(keyS(t).src)}</span></div>
- <label for="en" class="nl">Notes</label><textarea id="en" rows="6" placeholder="Energy, solos, breaks, where to mix in or out…" ${dis}>${esc(TG[t.id]?.note||'')}</textarea><div class="src" id="ns">Saves as you type.</div>
+ <label>Energy, 1 is calm and 5 is peak</label><div class="er" role="group" aria-label="Energy">${[1,2,3,4,5].map(n=>`<button data-er="${n}" aria-pressed="${TG[t.id]?.energy===n}" ${dis}>${n}</button>`).join('')}</div>
+ ${NPM?'':ins+nt}
  ${s?.n?`<p class="sn"><b>Serato note</b><br>${esc(s.n)}</p>`:''}
  <label for="eg">Genre</label><input id="eg" list="dg" value="${esc(g.v)}" ${dis}><div class="src">${esc(g.src)}</div>
- <label for="ea">Artist’s country</label><input id="ea" list="dc" value="${esc(ac.v)}" ${dis}><div class="src">${esc(ac.src)}. Applies to every song by ${esc(t.a[0]?.n)}.</div>
- <label for="es">Song’s country of origin</label><input id="es" list="dc" value="${esc(songC(t))}" placeholder="Where the song was written" ${dis}>
- <div class="raw"><div>Serato BPM<strong>${s?.b?Math.round(s.b):'–'}</strong></div><div>Serato plays<strong>${s?s.p:'–'}</strong></div></div>
- <label class="ck"><input type="checkbox" id="eo" ${TG[t.id]?.owned?'checked':''} ${dis}>I own this file, so I can play it offline</label>
+ <label for="ea">Origin</label><input id="ea" list="dc" value="${esc(og.v)}" ${dis}><div class="src">${esc(og.src)}. Changing it updates every song by ${esc(t.a[0]?.n)}.</div>
+ <label class="ck"><input type="checkbox" id="eo" ${owned(t)?'checked':''} ${dis}>I own this file, so I can play it offline</label>
  <div class="act"><button class="b go" id="ok" ${dis}>Confirm and go to next</button><button class="b" id="un" ${last?'':'hidden'}>Undo</button></div>
- ${plOf(t).some(sndN)?`<p>Sound: <b style="color:var(--ink)">${esc(plOf(t).map(sndN).filter(Boolean).join(', '))}</b></p>`:''}
- ${(x=>x.length?`<p>Suggested sound: <i>${esc(x.map(sndN).join(', '))}</i>. If you agree, add the song to that playlist in Spotify and sync.</p>`:'')(sounds().filter(p=>sugg(t,p)))}
- <p>In: ${esc(plOf(t).map(p=>p.name).join(', '))}</p>
- ${near.length?`<h3>Close in tempo</h3><div class="mix">${near.map(x=>`<button data-go="${esc(x.id)}"><span>${esc(x.n)}<br><small style="color:var(--dim)">${esc(x.a[0]?.n)}</small></span><b>${bpm(x).v}${key(x)?' · '+key(x):''}${fits(ky,key(x))?'<br><small style="color:var(--rose)">keys fit</small>':''}</b></button>`).join('')}</div>`:''}`}
+ ${t.a[0]?`<details><summary>About ${esc(t.a[0].n)}</summary>${artH(t.a[0])}</details>`:''}${GH[g.v]?`<details><summary>History of ${esc(g.v)}</summary><p>${esc(GH[g.v])}</p></details>`:''}
+ ${NPM?'':enH(t)}
+ <p style="margin-top:16px">${s?'Played '+s.p+' time'+(s.p===1?'':'s')+' in Serato. ':''}${plOf(t).length?'In: '+esc(plOf(t).map(p=>p.name).join(', ')):t.p.includes('added')?'Added one by one.':''}</p>`;
+}
 // Set lists: one saved record per set, config/set_<id> = {name, ids:[...], at, gone?}. Unsent changes wait in this browser.
 const JUMP=10;let SL={},cs=store.get('cs',''),SO=store.get('so',false),SD=store.get('sd',{}),lastRm=null,sT;
 const live=()=>Object.keys(SL).filter(k=>!SL[k].gone).sort((a,b)=>SL[b].at-SL[a].at),cur=()=>SL[cs]&&!SL[cs].gone?SL[cs]:null;
@@ -354,9 +409,9 @@ function jump(a,b){const o=[];if(!a||!b)return o;if(fam(a)!==fam(b))return['Swit
 const next=()=>{const c=cur(),l=c&&by(c.ids[c.ids.length-1]),v=l&&bpm(l).v;if(!v)return[];const ky=key(l),pl=t=>SE[t.id]?.p||0;return lib.t.filter(t=>!c.ids.includes(t.id)&&!TG[t.id]?.hide&&fam(t)===fam(l)&&t.a[0]?.id!==l.a[0]?.id&&bpm(t).v&&Math.abs(bpm(t).v-v)<=5).sort((x,y)=>fits(ky,key(y))-fits(ky,key(x))||hot(y)-hot(x)||pl(y)-pl(x)||Math.abs(bpm(x).v-v)-Math.abs(bpm(y).v-v)).slice(0,5)};
 const hm=ms=>{const m=Math.round(ms/60000);return m<60?m+' min':Math.floor(m/60)+' h '+m%60+' min'};
 const info=t=>`<button class="so" data-op="${esc(t.id)}"><b>${esc(t.n)}</b><small>${esc(t.a.map(a=>a.n).join(', '))}</small></button><span class="sv">${bpm(t).v||'–'}<small>${esc(key(t))||'&nbsp;'}</small></span>`;
-function setP(){const p=$('sp'),c=cur(),n=c?c.ids.length:0;setTimeout(()=>tabs(),0);$('slb').textContent='Set list'+(n?' ('+n+')':'');$('slb').setAttribute('aria-pressed',SO);p.hidden=!SO||!!by(sel);if(p.hidden||dg)return;
+function setP(){const p=$('sp'),c=cur(),n=c?c.ids.length:0;setTimeout(()=>tabs(),0);$('slb').textContent='Set list'+(n?' ('+n+')':'');$('slb').setAttribute('aria-pressed',SO);p.hidden=!SO||!!by(sel)||NPM||!!BR;if(p.hidden||dg)return;
  const f=document.activeElement,fk=p.contains(f)?f.id||f.dataset.k:'',top=p.scrollTop,L=live();
- const ts=c?c.ids.map(by):[],js=ts.map((t,i)=>i?jump(ts[i-1],t):[]),nb=ts.filter(t=>t&&!bpm(t).v).length,bj=js.filter(j=>/BPM/.test(j[0])).length,ow=ts.filter(t=>t&&!TG[t.id]?.owned).length,nx=next();
+ const ts=c?c.ids.map(by):[],js=ts.map((t,i)=>i?jump(ts[i-1],t):[]),nb=ts.filter(t=>t&&!bpm(t).v).length,bj=js.filter(j=>/BPM/.test(j[0])).length,ow=ts.filter(t=>t&&!owned(t)).length,nx=next();
  p.innerHTML=`<div class="act" style="margin-top:0"><button class="b" id="sc">Close</button><button class="b" id="sw">New set</button>${n?'<button class="b" id="sy">Copy as text</button>':''}${c?'<button class="b" id="sd">Delete set</button>':''}${lastRm?.k===cs||lastRm?.set?'<button class="b go" id="su">Undo</button>':''}</div>
  ${L.length>1?`<label for="ss">Open a set</label><select id="ss">${c?'':'<option value="">Choose a set</option>'}${L.map(k=>`<option value="${k}" ${k===cs?'selected':''}>${esc(SL[k].name)} (${SL[k].ids.length})</option>`).join('')}</select>`:''}
  ${c?`<label for="sm">Set name</label><input id="sm" value="${esc(c.name)}" maxlength="60" class="nl">`:''}
@@ -366,7 +421,7 @@ function setP(){const p=$('sp'),c=cur(),n=c?c.ids.length:0;setTimeout(()=>tabs()
  :`<h2 style="margin-top:16px">${c?'This set is empty':'Build a set list'}</h2><p>Press + beside any song to add it here. Then drag the numbers to change the order.</p>`}`;
  p.scrollTop=top;if(fk){const e=[...p.querySelectorAll('[id],[data-k]')].find(e=>(e.id||e.dataset.k)===fk);e?.focus({preventScroll:true})}}
 let dg=null;
-$('slb').onclick=()=>{if(by(sel)){flush();sel=null;SO=true;document.querySelectorAll('.t.on').forEach(e=>e.classList.remove('on'))}else SO=!SO;store.set('so',SO);panel()};
+$('slb').onclick=()=>{BR=null;if(by(sel)||NPM){flush();sel=null;NPM=false;SO=true;document.querySelectorAll('.t.on').forEach(e=>e.classList.remove('on'))}else SO=!SO;store.set('so',SO);panel()};
 $('sp').addEventListener('click',async e=>{const id=e.target.id,op=e.target.closest('[data-op]'),rm=e.target.closest('.rm'),ad=e.target.closest('.add');if(op)return pick(op.dataset.op,1);if(ad)return toggle(ad.dataset.add);if(rm)return drop(+rm.dataset.rm);
  if(id==='sc'){SO=false;store.set('so',SO);setP();$('slb').focus()}
  if(id==='sw'){if(!plOk)return say('Your set lists have not loaded yet. Try again in a moment.',1);putSet(newSet());$('sm')?.select()}
@@ -381,7 +436,7 @@ $('sp').addEventListener('pointermove',e=>{if(!dg||e.pointerId!==dg.p)return;if(
  const o=[...$('sol').children].filter(l=>l!==dg.li).find(l=>{const b=l.getBoundingClientRect();return e.clientY<b.top+b.height/2});if((o||null)!==dg.li.nextSibling){$('sol').insertBefore(dg.li,o||null);const g=dg.li.querySelector('.gr');if(!g.hasPointerCapture(dg.p))try{g.setPointerCapture(dg.p)}catch{}}});
 const dropG=e=>{if(!dg||e.pointerId!==dg.p)return;const d=dg,ok=e.type==='pointerup'&&d.on;const l=ok&&[...$('sol').children].map(x=>x.dataset.id);dg=null;if(ok)edit({ids:l});else if(d.on)setP()};
 addEventListener('pointerup',dropG);addEventListener('pointercancel',dropG);
-function pick(id,scroll){flush();sel=lastSel=id;lastI=Math.max(0,shown.findIndex(t=>t.id===id));panel();$('pan').scrollTop=0;document.querySelectorAll('.t').forEach(e=>{const on=e.dataset.id===id;e.classList.toggle('on',on);if(on&&scroll)e.scrollIntoView({block:'nearest'})})}
+function pick(id,scroll){flush();NPM=false;sel=lastSel=id;lastI=Math.max(0,shown.findIndex(t=>t.id===id));panel();$('pan').scrollTop=0;document.querySelectorAll('.t').forEach(e=>{const on=e.dataset.id===id;e.classList.toggle('on',on);if(on&&scroll)e.scrollIntoView({block:'nearest'})})}
 
 const chain={};
 function save(col,id,patch,noUndo){const S=col==='tags'?TG:AC;if(!db||!(col==='tags'?tgOk:acOk)){say('Your saved tags have not loaded yet, so this change was not kept.',1);return}
@@ -396,16 +451,24 @@ let taps=[];const tap=t=>{const n=performance.now();if(taps.length&&(n-taps[taps
  if(c<4){$('bs').textContent='Keep tapping on the beat: '+c+' of 4';return}const v=Math.round(60000*(c-1)/(n-taps[0].n));if(v<40||v>260)return;$('eb').value=v;$('bs').textContent='Tapped '+v+' BPM. Keep going to refine it.';clearTimeout(tap.w);tap.w=setTimeout(()=>save('tags',t.id,{bpm:v}),1200)};
 $('pan').addEventListener('change',e=>{const t=by(sel),v=e.target.value;if(!t)return;switch(e.target.id){
  case'eb':save('tags',t.id,{bpm:Math.round(+v)||null});$('bs').textContent=bpm(t).src;break;case'eg':save('tags',t.id,{genre:canon(v,GEN)});break;
- case'ea':if(t.a[0])save('artists',t.a[0].id,{country:canon(v,CTY),name:t.a[0].n});break;case'es':save('tags',t.id,{song:canon(v,CTY)});break;
- case'ek':save('tags',t.id,{key:v});$('ks').textContent=keyS(t).src;if(!v)e.target.value=key(t);break;case'en':flush();break;case'eo':save('tags',t.id,{owned:e.target.checked||null});break;default:return}
+ case'ea':if(TG[t.id]?.song)save('tags',t.id,{song:null});if(t.a[0])save('artists',t.a[0].id,{country:canon(v,CTY),name:t.a[0].n});break;
+ case'ek':save('tags',t.id,{key:v});$('ks').textContent=keyS(t).src;if(!v)e.target.value=key(t);break;case'en':flush();break;case'eo':save('tags',t.id,{owned:e.target.checked});break;default:return}
  const u=$('un');if(u)u.hidden=false});
 $('pan').addEventListener('click',e=>{const t=by(sel),go=e.target.closest('[data-go]');if(go)return pick(go.dataset.go,1);if(!t)return;const id=e.target.id;
  if(e.target.closest('#ph'))return setHot(t);
+ const D=e.target.closest('button')?.dataset||{};
+ if(D.en){EN=D.en;$('pan').querySelectorAll('[data-en]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.en===EN));$('rcs').innerHTML=recH(t);return}
+ if(D.er){const v=TG[t.id]?.energy===+D.er?null:+D.er;save('tags',t.id,{energy:v});$('pan').querySelectorAll('[data-er]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.er===v));$('rcs').innerHTML=recH(t);return}
+ if(D.in){const l=tagI(t),n=l.includes(D.in)?l.filter(x=>x!==D.in):[...l,D.in];save('tags',t.id,{inst:n.length?n:null});e.target.closest('button').setAttribute('aria-pressed',n.includes(D.in));return}
+ if(D.add){toggle(D.add);const b=e.target.closest('.add');b.insertAdjacentHTML('afterend',addB(by(D.add)));b.remove();return}
+ if(D.art){BR={v:'a',q:'',id:D.art};flush();sel=null;NPM=false;panel();$('br').scrollTop=0;return}
+ if(D.aq){$('npq').value=D.aq;return npAsk(t,D.aq)}if(D.all){const q=D.all;flush();sel=null;NPM=false;lastSel=t.id;BR=null;SO=false;panel();runAsk(q);return}
+ if(id==='ply')return playSong(t);if(id==='arm'){flush();sel=null;NPM=false;panel();return dropAdd(t)}
  if(id==='mp')return match(t);
  if(id==='tap')tap(t);
  if(id==='hd'){const h=!TG[t.id]?.hide;save('tags',t.id,{hide:h});chain['tags/'+t.id]?.then(()=>TG[t.id]?.hide===h&&say(h?t.n+' is hidden. To bring it back, open Filters, Playlist, Hidden songs.':t.n+' is back.'));panel()}
  if(id==='as'){toggle(t.id);panel();return}
- if(id==='x'){flush();sel=null;panel();draw()}
+ if(id==='x'){flush();sel=null;NPM=false;panel();draw()}
  if(id==='hf'||id==='db'){const b=bpm(t).v;if(b){save('tags',t.id,{bpm:Math.round(id==='hf'?b/2:b*2)});panel()}}
  if(id==='un'&&last){const l=last;last=null;const S=l.col==='tags'?TG:AC,clear={};for(const k in S[l.id])clear[k]=null;save(l.col,l.id,{...clear,...l.prev},1);panel()}
  if(id==='ok'){const i=shown.findIndex(x=>x.id===t.id),nx=shown[i+1]||shown.find(x=>x.id!==t.id),g=genre(t),a=artC(t);
@@ -415,76 +478,77 @@ $('pan').addEventListener('click',e=>{const t=by(sel),go=e.target.closest('[data
 
 const setHot=t=>{save('tags',t.id,{hot:!hot(t)});const p=$('ph');if(p&&sel===t.id)p.setAttribute('aria-pressed',hot(t))};
 const match=t=>{if(!bpm(t).v){pick(t.id,1);$('eb')?.focus();say('Add a BPM for '+t.n+', or use Tap tempo, then press BPM Match.');return}
- if(F.m===t.id)F.m='';else{endAsk();F={f:'all',q:'',g:'',c:'',p:'',k:'',a:'',i:[],ia:false,sg:F.sg,m:t.id,so:F.so,h:false,r:false,b:false,s:false,lo:0,hi:0};$('q').value='';$('fa').value=''}limit=120;draw();$('list').scrollTop=0;
+ if(F.m===t.id)F.m='';else{endAsk();F={...blank(),m:t.id};$('q').value='';$('fa').value=''}limit=120;draw();$('list').scrollTop=0;
  if(F.m){const no=lib.t.filter(x=>!bpm(x).v).length;say((shown.length-1)+(shown.length===2?' song':' songs')+' within 5 BPM of '+t.n+' ('+bpm(t).v+').'+(no?' '+no+' songs have no BPM yet, so they can’t be matched.':''))}};
-$('rows').addEventListener('click',e=>{if(SM){const b=e.target.closest('.r')?.querySelector('.ck2');if(b&&!e.target.closest('.add,.mt'))return tick(b.dataset.ck,e.shiftKey)}const ad=e.target.closest('.add');if(ad)return toggle(ad.dataset.add);const mt=e.target.closest('.mt');if(mt)return match(by(mt.dataset.mt));const f=e.target.closest('.f');if(f){const t=by(f.dataset.hot);setHot(t);f.setAttribute('aria-pressed',hot(t));f.classList.remove('sg');return}const r=e.target.closest('.t');if(r)pick(r.dataset.id)});
+document.addEventListener('click',e=>{const p=e.target.closest('[data-pd]');if(p&&!SM){const t=by(p.dataset.pd);if(t)setDone(t,!done(t))}});
+$('rows').addEventListener('click',e=>{if(!SM&&e.target.closest('.pd'))return;if(SM){const b=e.target.closest('.r')?.querySelector('.ck2');if(b&&!e.target.closest('.add,.mt'))return tick(b.dataset.ck,e.shiftKey)}const ad=e.target.closest('.add');if(ad)return toggle(ad.dataset.add);const mt=e.target.closest('.mt');if(mt)return match(by(mt.dataset.mt));const f=e.target.closest('.f');if(f){const t=by(f.dataset.hot);setHot(t);f.setAttribute('aria-pressed',hot(t));f.classList.remove('sg');return}const r=e.target.closest('.t');if(r)pick(r.dataset.id)});
 // Select mode: tick songs, then change them together. Undo puts every one of them back.
 let lastT=null;const mbar=()=>{const n=SX.size,vis=shown.length;$('bulk').hidden=!SM;$('fx').setAttribute('aria-pressed',SM);$('fx').textContent=SM?'Selecting':'Select songs';$('bn').textContent=n+' selected';const all=vis>0&&shown.every(t=>SX.has(t.id));$('ba').textContent='Select all '+vis;$('ba').disabled=all||!vis;$('bc').disabled=!n;$('bg').disabled=!n;$('bu').hidden=!ux;
  const w=$('bw').value,v=w==='genre'||w==='country'||w==='song';$('bv').hidden=!v;$('bv').setAttribute('list',w==='genre'?'dg':'dc');$('bv').placeholder=w==='genre'?'Pick or type a genre':'Pick or type a country'};
 const paint=()=>{document.querySelectorAll('#rows .ck2').forEach(b=>{const o=SX.has(b.dataset.ck);b.setAttribute('aria-checked',o);b.parentNode.classList.toggle('sx',o)});mbar()};
-function selMode(on){SM=on;document.body.classList.toggle('selm',on);if(!on){SX.clear();ux=null}else{flush();sel=null;panel()}lastT=null;draw();mbar()}
+function selMode(on){SM=on;document.body.classList.toggle('selm',on);if(!on){SX.clear();ux=null}else{flush();sel=null;NPM=false;panel()}lastT=null;draw();mbar()}
 function tick(id,shift){const i=shown.findIndex(t=>t.id===id),j=shift&&lastT?shown.findIndex(t=>t.id===lastT):-1,on=!SX.has(id);(j>=0?shown.slice(Math.min(i,j),Math.max(i,j)+1).map(t=>t.id):[id]).forEach(x=>on?SX.add(x):SX.delete(x));lastT=id;paint()}
 async function writeAll(P,undo){const old=P.map(([c,id])=>[c,id,(c==='tags'?TG:AC)[id]||{}]);const put=l=>l.forEach(([c,id,v])=>{(c==='tags'?TG:AC)[id]=v});put(P);draw();try{await db.many(P.map(([c,id,v])=>[c+'/'+id,v]));put(P);ux=undo?null:old;return true}catch(e){put(old);say('Could not save, so nothing was changed: '+(e.message||e.code),1);return false}finally{draw();mbar()}}
 $('bg').onclick=async()=>{const w=$('bw').value,S=[...SX].map(by).filter(Boolean);if(!S.length)return;if(!db||!tgOk||!acOk)return say('Your saved tags have not loaded yet. Try again in a moment.',1);
  if(w==='set'){const c=cur()||(newSet(),cur()),add=S.filter(t=>!c.ids.includes(t.id)).sort((a,b)=>shown.indexOf(a)-shown.indexOf(b));edit({ids:[...c.ids,...add.map(t=>t.id)]});return say('Added '+add.length+' to '+c.name+(add.length<S.length?'. '+(S.length-add.length)+' were already in it.':'.'))}
+ if(w==='pd'){const o={...PD};S.forEach(t=>o[t.id]=Date.now());putPd(o);draw();return say(S.length+' songs marked as played.')}
  let v=$('bv').value.trim();if((w==='genre'||w==='country'||w==='song')&&!v){$('bv').focus();return say(w==='genre'?'Pick a genre first.':'Pick a country first.',1)}
  if(w==='genre')v=canon(v,GEN);else if(w==='country'||w==='song')v=canon(v,CTY);const P=new Map(),T=(t,p)=>{const k='tags/'+t.id,b=P.get(k)?.[2]||TG[t.id]||{};P.set(k,['tags',t.id,{...b,...p}])},A=(t,c)=>{const a=t.a[0];if(a)P.set('artists/'+a.id,['artists',a.id,{...AC[a.id],country:c,name:a.n}])};let g=0,msg;
- for(const t of S){if(w==='genre')T(t,{genre:v});if(w==='song')T(t,{song:v});if(w==='own')T(t,{owned:true});if(w==='hot')T(t,{hot:true});if(w==='hide')T(t,{hide:true});if(w==='country')A(t,v);
+ for(const t of S){if(w==='genre')T(t,{genre:v});if(w==='song')T(t,{song:v});if(w==='own')T(t,{owned:true});if(w==='unown')T(t,{owned:false});if(w==='country'&&TG[t.id]?.song)T(t,{song:undefined});if(w==='hot')T(t,{hot:true});if(w==='hide')T(t,{hide:true});if(w==='country')A(t,v);
   if(w==='ok'){const x=genre(t),y=artC(t);if(!x.ok&&x.v){T(t,{genre:x.v});g++}if(!y.ok&&y.v)A(t,y.v)}}
  const L=[...P.values()],na=L.filter(x=>x[0]==='artists').length;if(!L.length)return say('Nothing to confirm. These songs have no suggestions left.');
- msg=w==='genre'?S.length+' songs set to '+v+'.':w==='song'?S.length+' songs marked as written in '+v+'.':w==='country'?na+' artist'+(na>1?'s':'')+' set to '+v+'. This covers all their songs.':w==='own'?S.length+' songs marked as owned.':w==='hot'?S.length+' songs marked popular.':w==='hide'?S.length+' songs hidden.':'Confirmed '+g+' genre'+(g===1?'':'s')+' and '+na+' artist countr'+(na===1?'y':'ies')+'.';
+ msg=w==='genre'?S.length+' songs set to '+v+'.':w==='song'?S.length+' songs marked as written in '+v+'.':w==='country'?na+' artist'+(na>1?'s':'')+' set to '+v+'. This covers all their songs.':w==='own'?S.length+' songs marked as owned.':w==='unown'?S.length+' songs marked as not owned.':w==='hot'?S.length+' songs marked popular.':w==='hide'?S.length+' songs hidden.':'Confirmed '+g+' genre'+(g===1?'':'s')+' and '+na+' origin'+(na===1?'':'s')+'.';
  $('bg').disabled=true;say('Saving…');if(await writeAll(L)){say(msg.replace(/^1 songs/,'1 song')+(db.waiting?.()?' It will sync when you’re back online.':' Press Undo to change it back.'));if(w==='hide'){SX.clear();paint()}}};
 $('bu').onclick=async()=>{const o=ux;if(!o)return;if(await writeAll(o,1))say('Undone.')};
 $('ba').onclick=()=>{shown.forEach(t=>SX.add(t.id));paint()};$('bc').onclick=()=>{SX.clear();paint()};$('bx2').onclick=()=>{selMode(false);$('fx').focus()};$('bw').onchange=()=>{$('bv').value='';mbar();if(!$('bv').hidden)$('bv').focus()};$('bv').onkeydown=e=>{if(e.key==='Enter')$('bg').click()};
 $('qa').onclick=()=>runAsk($('q').value);$('q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();runAsk(e.target.value)}};$('ask').onclick=e=>{const x=e.target.dataset.ex;if(x){$('q').value=x;runAsk(x)}};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&SM&&!$('set').open)selMode(false)});
 $('more').onclick=()=>{limit+=200;draw()};
-$('tempo').onclick=e=>{const b=e.target.closest('button');if(!b)return;const lo=+b.dataset.lo,hi=+b.dataset.hi;if(F.lo===lo&&F.hi===hi)F.lo=F.hi=0;else{F.lo=lo;F.hi=hi}limit=120;draw()};
-for(const id of['lo','hi'])$(id).oninput=()=>{let a=+$('lo').value,b=+$('hi').value;if(b-a<10){if(id==='lo')a=b-10;else b=a+10;if(a<70){a=70;b=80}if(b>230){b=230;a=220}}
- if(a===70&&b===230)F.lo=F.hi=0;else{F.lo=a===70?1:a;F.hi=b===230?999:b}limit=120;slide();soon()};
+$('tempo').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=Math.max(75,+b.dataset.lo===1?75:+b.dataset.lo+5);setBp(F.bp===v?0:v);draw()};
+$('bp').oninput=()=>{setBp(+$('bp').value);soon()};$('bpd').onclick=()=>{setBp(F.bp-1);draw()};$('bpu').onclick=()=>{setBp(F.bp+1);draw()};
 const openF=o=>{$('fpan').hidden=!o;$('ft').setAttribute('aria-expanded',o);if(!PH.matches)store.set('fopen',o)};openF(PH.matches?false:store.get('fopen',false));
 $('snd').onclick=e=>{const u=e.target.closest('button')?.dataset.u;if(!u)return;F.i=F.i.includes(u)?F.i.filter(x=>x!==u):[...F.i,u];limit=120;draw();$('snd').querySelector(`[data-u="${u}"]`)?.focus()};
 $('sgb').onclick=()=>{F.sg=!F.sg;limit=120;draw()};
 $('sna').onclick=()=>{F.ia=!F.ia;limit=120;draw()};
-$('bx').onclick=()=>{F.lo=F.hi=0;limit=120;draw()};
+$('bx').onclick=()=>{setBp(0);draw()};
 $('ft').onclick=()=>openF($('fpan').hidden);
-$('chips').onclick=e=>{const k=e.target.dataset.x;if(!k)return;if(k==='bpm')F.lo=F.hi=0;else if(k.startsWith('i:'))F.i=F.i.filter(u=>u!==k.slice(2));else F[k]='';if(k==='a')$('fa').value='';limit=120;draw()};
+$('chips').onclick=e=>{const k=e.target.dataset.x;if(!k)return;if(k.startsWith('i:'))F.i=F.i.filter(u=>u!==k.slice(2));else F[k]='';if(k==='a')$('fa').value='';limit=120;draw()};
 let at;$('fa').oninput=e=>{clearTimeout(at);at=setTimeout(()=>{F.a=e.target.value.trim();limit=120;draw()},200)};
 $('q').oninput=e=>{clearTimeout(qt);qt=setTimeout(()=>{endAsk();F.q=e.target.value;limit=120;draw()},150)};
-for(const[i,k]of[['fg','g'],['fc','c'],['fk','k'],['fp','p'],['so','so']])$(i).onchange=e=>{F[k]=e.target.value;if(k==='so'&&AK)AK.srt=1;limit=120;draw()};
-$('tog').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f)F.f=b.dataset.f;else if(b.id==='fh')F.h=!F.h;else if(b.id==='fr')F.r=!F.r;else if(b.id==='fb'){F.b=!F.b;if(F.b)F.so='plays'}else if(b.id==='fs')F.s=!F.s;else if(b.id==='fx')return selMode(!SM);else{endAsk();F=blank();$('q').value='';$('fa').value=''}limit=120;draw()};
+for(const[i,k]of[['fg','g'],['fc','c'],['fk','k'],['fp','p'],['fo','o'],['so','so']])$(i).onchange=e=>{F[k]=e.target.value;if(k==='so'&&AK)AK.srt=1;limit=120;draw()};
+$('tog').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.f)F.f=b.dataset.f;else if(b.id==='fh')F.h=!F.h;else if(b.id==='fr')F.r=!F.r;else if(b.id==='fb'){F.b=!F.b;if(F.b)F.so='plays'}else if(b.id==='fs')F.s=!F.s;else if(b.id==='fx')return selMode(!SM);else if(b.id==='fd')F.d=!F.d;else if(b.id==='pc')return clearPd();else{endAsk();F=blank();$('q').value='';$('fa').value=''}limit=120;draw()};
 addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||$('set').open)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){const i=shown.findIndex(t=>t.id===sel),n=i<0?shown[Math.max(0,lastI-(e.key==='ArrowUp'))]:shown[i+(e.key==='ArrowDown'?1:-1)];if(n){e.preventDefault();pick(n.id,1)}}if(e.key==='/'){e.preventDefault();$('q').focus()}if(e.key===' '&&sel&&$('tap')&&!$('tap').disabled&&!(e.target.closest?.('button,a')&&e.target.id!=='tap'&&!e.target.closest('.t'))){e.preventDefault();if(!e.repeat)tap(by(sel))}});
 addEventListener('keyup',e=>{if(e.key===' '&&(e.target.id==='tap'||e.target.closest?.('.t')))e.preventDefault()});
 
-const why=e=>({needs_reauth:'Your Spotify sign-in expired. Press Reconnect Spotify under Sources.',server_not_connected:'Spotify is not connected yet. Open Sources and press Connect Spotify.',consent_required:'Allow this page to use Spotify, then sync again.',approval_required:'Allow this page to use Spotify, then sync again.',rate_limited:'Spotify asked us to slow down. Try again in a minute.'}[e?.code]||'Spotify did not answer: '+(e?.message||e?.code||e));
+const why=e=>({no_device:'Open Spotify on your phone or computer first, then press play again.',need_controls:'Play controls are not turned on yet. Press Turn on play controls, or Reconnect Spotify under Sources.',need_premium:'Spotify only allows play controls with a Premium account.',needs_reauth:'Your Spotify sign-in expired. Press Reconnect Spotify under Sources.',server_not_connected:'Spotify is not connected yet. Open Sources and press Connect Spotify.',consent_required:'Allow this page to use Spotify, then sync again.',approval_required:'Allow this page to use Spotify, then sync again.',rate_limited:'Spotify asked us to slow down. Try again in a minute.'}[e?.code]||'Spotify did not answer: '+(e?.message||e?.code||e));
 async function spot(tool,input){if(!mcp)throw{code:'server_not_connected'};for(let i=0;;i++){try{const r=await mcp.callTool('Spotify',tool,input,{cache:false});let d=r.payload??r.structuredContent;if(d==null||typeof d==='string'){const x=typeof d==='string'?d:r.content?.find(c=>c.type==='text')?.text;d=JSON.parse(x||'{}')}return d}catch(e){if(i<3&&(e?.retryable||e?.code==='rate_limited')){await new Promise(z=>setTimeout(z,e.retryAfterMs||1500*(i+1)));continue}throw e}}}
 // The computer saves the song list privately after each sync, so a phone can use it without connecting Spotify.
-let shAt=0;async function fromShelf(show){if(busy||!db?.shelf)return;if(!shAt){if(show)say('No saved song list yet. Press Sync Spotify on your computer first.',1);return}if(shAt<=lib.at){if(show)say('You already have the latest songs.');return}busy=true;draw();if(!lib.t.length||show)say('Getting your songs…');try{const l=await db.shelf.load();if(l){lib=l;store.set('lib',lib)}}catch(e){if(show||!lib.t.length)say(navigator.onLine?'Could not get your songs: '+e.message:'You’re offline. Connect once to get your songs.',1)}busy=false;draw();panel();if(lib.at===shAt)fresh()}
-async function sync(){if(busy)return;if(db&&!db.hasSpotify()&&shAt)return fromShelf(1);if(!plOk||!PL.length){say(plOk?'Add a playlist under Sources first.':'Your playlist list has not loaded yet. Try again in a moment.',1);return}
+let shAt=0;async function fromShelf(show){if(busy||!db?.shelf)return;if(!shAt){if(show)say('No saved song list yet. Press Sync Spotify on your computer first.',1);return}if(shAt<=lib.at){if(show)say('You already have the latest songs.');return}busy=true;draw();if(!lib.t.length||show)say('Getting your songs…');try{const l=await db.shelf.load();if(l){lib=l;mergeAdd();store.set('lib',lib)}}catch(e){if(show||!lib.t.length)say(navigator.onLine?'Could not get your songs: '+e.message:'You’re offline. Connect once to get your songs.',1)}busy=false;draw();panel();if(lib.at===shAt)fresh()}
+async function sync(q){if(busy)return;const say2=q?m=>console.info(m):say;if(db&&!db.hasSpotify()&&shAt)return fromShelf(!q);if(!plOk||!PL.length){say(plOk?'Add a playlist under Sources first.':'Your playlist list has not loaded yet. Try again in a moment.',1);return}
  busy=true;$('sync').disabled=true;draw();
- try{say('Looking for new “Salsa - …” playlists');const d=await spot('my_playlists',{}),nw=d.playlists.filter(p=>SND.test(p.name)&&!PL.some(x=>x.uri===p.uri)&&!SKIP.includes(p.uri));
+ try{say2('Looking for new “Salsa - …” playlists');const d=await spot('my_playlists',{}),nw=d.playlists.filter(p=>SND.test(p.name)&&!PL.some(x=>x.uri===p.uri)&&!SKIP.includes(p.uri));
   if(nw.length)await savePL([...PL,...nw.map(p=>({uri:p.uri,name:p.name.trim(),fam:'salsa',genre:''}))])}catch(e){console.info('Could not look for new playlists: '+(e?.message||e?.code))}
  const map=new Map(),fresh1=[];let hid=0,done=0,fail=[],err;
  const add=(e,uri)=>{const id=(/^spotify:track:(\w+)$/.exec(e.uri)||[])[1];if(!id)return;let t=map.get(id);if(!t)map.set(id,t={id,n:e.name||'Untitled',a:(e.creators||[]).map(c=>({n:c.name,id:String(c.uri).split(':').pop()})),al:e.parent?.name||'',ms:+e.playback?.duration_ms||0,b:+e.bpm||0,p:[]});if(!t.p.includes(uri))t.p.push(uri)};
  const jobs=[...PL];const work=async()=>{let p;while(p=jobs.shift()){try{let cur,k=0,h=0;const got=[];do{const d=await spot('get_collection_items',cur?{uri:p.uri,page_size:60,cursor:cur}:{uri:p.uri,page_size:60});if(d.status&&d.status!=='READY')throw{message:p.name+' was not ready'};got.push(...(d.entities||[]));(d.explanations||[]).forEach(x=>h+=+x.affected_count||0);cur=d.pagination?.next_cursor}while(cur&&++k<80);
    got.forEach(e=>{if(p.pick){const v=p.pick[(/^spotify:track:(\w+)$/.exec(e.uri)||[])[1]];if(v===undefined)fresh1.push([e,p.uri]);if(!v)return}add(e,p.uri)});hid+=h}catch(e){err=e;fail.push(p);lib.t.forEach(o=>{if(o.p.includes(p.uri)){let t=map.get(o.id);if(!t)map.set(o.id,t={...o,p:[]});if(!t.p.includes(p.uri))t.p.push(p.uri)}})}
-   done++;say('Reading Spotify: '+done+' of '+PL.length+' playlists, '+map.size+' songs so far')}};
+   done++;say2('Reading Spotify: '+done+' of '+PL.length+' playlists, '+map.size+' songs so far')}};
  await Promise.all([work(),work(),work()]);
  // Songs added later to a mixed playlist join only when their main artist is already in the library.
- {const af={};for(const t of map.values()){const a=t.a[0]?.id;if(a)af[a]=af[a]==='s'||fam(t)==='salsa'?'s':'b'}fresh1.forEach(([e,u])=>{const f=af[String(e.creators?.[0]?.uri).split(':').pop()];if(f){add(e,u);const t=map.get((/(\w+)$/.exec(e.uri))[1]);if(f==='b')t.fm='b'}})}
+ {const inb=[],af={};for(const t of map.values()){const a=t.a[0]?.id;if(a)af[a]=af[a]==='s'||fam(t)==='salsa'?'s':'b'}fresh1.forEach(([e,u])=>{const f=af[String(e.creators?.[0]?.uri).split(':').pop()];if(f){add(e,u);const t=map.get((/(\w+)$/.exec(e.uri))[1]);if(f==='b')t.fm='b'}else{const x=(/^spotify:track:(\w{22})$/.exec(e.uri)||[])[1];if(x&&!inb.some(y=>y.id===x))inb.push(asT(e,x))}});if(!fail.length)putInbox(inb)}
 busy=false;$('sync').disabled=false;
- if(fail.length<PL.length){lib={t:[...map.values()],at:Date.now(),hid};store.set('lib',lib);if(!fail.length)db.shelf?.save(lib).then(()=>shAt=lib.at).catch(e=>console.info('Song list not shared yet: '+e.message))}
- draw();panel();if(fail.length)say((fail.length===PL.length?'':'Synced, except '+fail.map(p=>p.name).join(', ')+'. ')+why(err),1);else fresh()}
+ if(fail.length<PL.length){lib={t:[...map.values()],at:Date.now(),hid};mergeAdd();store.set('lib',lib);if(!fail.length)db.shelf?.save(lib).then(()=>shAt=lib.at).catch(e=>console.info('Song list not shared yet: '+e.message))}
+ draw();if(!$('pan').contains(document.activeElement))panel();if(fail.length)say2((fail.length===PL.length?'':'Synced, except '+fail.map(p=>p.name).join(', ')+'. ')+why(err),1);else if(!q)fresh()}
 function fresh(quiet){if(!lib.at||(quiet&&PH.matches))return;const d=new Date(lib.at);say('Synced with Spotify '+d.toLocaleDateString([],{month:'short',day:'numeric'})+' at '+d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+'.'+(lib.hid?' Spotify held back '+lib.hid+' playlist entries for licensing.':''))}
-$('sync').onclick=sync;$('sy2').onclick=()=>{$('set').close();sync()};
+$('sync').onclick=()=>sync();$('sy2').onclick=()=>{$('set').close();sync()};
 // Phone layout: tabs, sheets, and a back gesture that closes the sheet on top instead of leaving.
 const place=()=>{const p=PH.matches;if(p){$('tog').prepend($('ft'));const l=$('so').closest('label')||document.createElement('label');if(!l.firstChild){l.textContent='Sort by';l.id='sol2'}l.append($('so'));document.querySelector('.fil').prepend(l)}else{document.querySelector('.bar').append($('so'),$('ft'));$('sol2')?.remove()}};
-const layers=()=>[[$('set').open,()=>$('set').close()],[!$('fpan').hidden,()=>openF(false)],[!!by(sel),()=>{flush();sel=null;panel();draw()}],[SM,()=>selMode(false)],[SO,()=>{SO=false;store.set('so',SO);setP()}]];
-let held=false,skip=false;const tabs=()=>{if(!PH.matches)return;const o=layers(),t=o[0][0]?'more':!SO&&!o[2][0]?'songs':SO?'set':'songs';document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t));$('tsl').textContent=$('slb').textContent;$('fgo').textContent='Show '+shown.length+' songs';
+const layers=()=>[[$('set').open,()=>$('set').close()],[!$('fpan').hidden,()=>openF(false)],[$('addd').open,()=>$('addd').close()],[!!by(sel)||NPM,()=>{flush();sel=null;NPM=false;panel();draw()}],[SM,()=>selMode(false)],[!!BR,()=>{if(BR.id)BR.id='';else BR=null;brD();setP()}],[SO,()=>{SO=false;store.set('so',SO);setP()}]];
+let held=false,skip=false;const tabs=()=>{if(!PH.matches)return;const o=layers(),t=o[0][0]?'more':NPM?'now':BR?'browse':SO?'set':'songs';document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.t===t));$('tsl').textContent=$('slb').textContent;$('fgo').textContent='Show '+shown.length+' songs';
  const any=o.some(l=>l[0]);if(any&&!held){held=true;history.pushState({s:1},'')}else if(!any&&held){held=false;skip=true;history.back()}};
 addEventListener('popstate',()=>{if(skip){skip=false;return}held=false;const l=layers().find(l=>l[0]);if(l&&PH.matches){l[1]();setTimeout(tabs,0)}});
 for(const e of['click','change','keyup'])document.addEventListener(e,()=>setTimeout(tabs,30));
-$('tabs').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(!t)return;if(t==='more')return $('setb').click();if($('set').open)$('set').close();if(t==='songs'){if(!sel&&!SO)$('list').scrollTo({top:0,behavior:'smooth'});flush();sel=null;SO=false;store.set('so',SO);panel();draw()}if(t==='set'){flush();sel=null;SO=true;store.set('so',SO);panel()}if(t==='now')$('now').click()};
+$('tabs').onclick=e=>{const t=e.target.closest('button')?.dataset.t;if(!t)return;if(t==='more')return $('setb').click();if($('set').open)$('set').close();if(t!=='browse')BR=null;if(t==='browse'){flush();sel=null;NPM=false;BR=BR&&!BR.id?BR:{v:BR?.v||'a',q:'',id:''};panel();$('br').scrollTop=0;return}if(t==='songs'){if(!sel&&!SO)$('list').scrollTo({top:0,behavior:'smooth'});flush();sel=null;NPM=false;SO=false;store.set('so',SO);panel();draw()}if(t==='set'){flush();sel=null;NPM=false;SO=true;store.set('so',SO);panel()}if(t==='now')openNP()};
 $('fgo').onclick=()=>openF(false);$('fcl').onclick=()=>$('clr').click();PH.addEventListener('change',()=>{openF(false);place()});place();
 const synced=()=>{const w=db?.waiting?.()||0;$('syn').textContent=(lib.at?lib.t.length+' songs, last synced '+new Date(lib.at).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+'.':'No songs on this device yet.')+(w?' '+w+' change'+(w>1?'s':'')+' waiting to send.':' All your changes are saved.');$('sy2').textContent=db?.hasSpotify()?'Sync Spotify':'Get latest songs';$('spn').hidden=!!db?.hasSpotify()};$('setb').addEventListener('click',synced);addEventListener('outbox',synced);
 // Home screen steps, shown on a phone until it is installed or dismissed. On iPhone they come before signing in.
@@ -493,9 +557,97 @@ const synced=()=>{const w=db?.waiting?.()||0;$('syn').textContent=(lib.at?lib.t.
  const show=()=>{if(inst||!touch||store.get('hsx',false))return;$('hs').innerHTML=steps+'<div class="act">'+(ask?'<button class="b go" id="hsi">Add it</button>':ios?'':'<span>In your browser’s menu, tap <b>Add to Home screen</b>.</span>')+'<button class="b" id="hsn">Not now</button></div>';$('hs').hidden=false};
  if(ios&&!inst&&touch){$('lhs').className='hs';$('lhs').innerHTML=steps;$('lhs').hidden=false}show();addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;show()});addEventListener('appinstalled',()=>$('hs').hidden=true);
  $('hs').onclick=e=>{if(e.target.id==='hsn'){store.set('hsx',true);$('hs').hidden=true}if(e.target.id==='hsi')ask.prompt()}}
-$('now').onclick=async()=>{const b=$('now');b.disabled=true;try{const d=await spot('get_currently_playing',{}),m=/spotify:track:(\w{22})/.exec(JSON.stringify(d));if(!m)say('Nothing is playing in Spotify right now. Songs loaded on a Serato deck may not show up here.');else if(by(m[1])){endAsk();F={f:'all',q:'',g:'',c:'',p:'',k:'',a:'',i:[],ia:false,sg:F.sg,m:'',so:F.so,h:false,r:false,b:false,s:false,lo:0,hi:0};$('q').value='';draw();const i=shown.findIndex(t=>t.id===m[1]);if(i>=limit){limit=i+50;draw()}pick(m[1],1);say('Playing on Spotify: '+by(m[1]).n)}else say('The song playing on Spotify is not in your synced playlists.')}catch(e){say(why(e),1)}b.disabled=false};
+$('now').onclick=()=>openNP();
 
-function sources(){$('pls').innerHTML=PL.map((p,i)=>`<div class="pl"><div>${esc(p.name)}</div><span>${esc(p.pick?'salsa and bachata only':p.genre||p.fam)}</span><button class="b" data-rm="${i}" aria-label="Remove ${esc(p.name)}">Remove</button></div>`).join('')||'<p>No playlists yet.</p>';
+// ---- Now playing: a bar at the top that follows Spotify, and a full panel for asking, tagging and choosing what comes next.
+let NOW=null,npT,npDrag=false,npE='';
+const mmss=ms=>Math.floor(ms/60000)+':'+String(Math.floor(ms/1000)%60).padStart(2,'0'),npPos=()=>!NOW?0:NOW.play?Math.min(NOW.ms,NOW.prog+Date.now()-NOW.at):NOW.prog;
+// Spotify sometimes reports another copy of the same recording, so fall back to title, artist and length.
+const nowSong=()=>NOW&&(by(NOW.id)||lib.t.find(t=>norm(t.n)===norm(NOW.n)&&t.a.some(a=>NOW.a.some(b=>a.id===b.id||norm(a.n)===norm(b.n)))&&Math.abs(t.ms-NOW.ms)<=3000));
+const PLAY='<svg viewBox="0 0 24 24"><path d="M7 4.500v15l13-7.500z"/></svg>',PAUSE='<svg viewBox="0 0 24 24"><path d="M6.500 5h4v14h-4zM13.500 5h4v14h-4z"/></svg>';
+function npBar(){const n=$('nb'),was=n.hidden;n.hidden=!NOW;if(NOW){const ok=db?.canControl();$('nbl').href='https://open.spotify.com/track/'+NOW.id;if($('nbi').src!==NOW.img)$('nbi').src=NOW.img||'';$('nbi').alt=NOW.al?'Cover of '+NOW.al:'';$('nbt').firstChild.textContent=NOW.n;$('nbt').lastChild.textContent=NOW.a.map(a=>a.n).join(', ')+' · Spotify';$('nbt').setAttribute('aria-label','Now playing: '+NOW.n+'. Open details');$('nbc').hidden=!ok;$('nba').hidden=ok;$('nbg').innerHTML=NOW.play?PAUSE:PLAY;$('nbg').setAttribute('aria-label',NOW.play?'Pause':'Play');$('nbp').disabled=!ok;npTick()}
+ document.documentElement.style.setProperty('--nb',n.hidden?'0px':n.offsetHeight+'px')}
+const npTick=()=>{if(!NOW||document.hidden)return;const v=npPos();$('nb2').textContent=mmss(NOW.ms);if(npDrag)return;$('nbp').max=NOW.ms;$('nbp').value=v;$('nb1').textContent=mmss(v)};setInterval(npTick,500);addEventListener('resize',()=>npBar());
+async function npLoop(){clearTimeout(npT);if(!db?.hasSpotify()||document.hidden)return;let w=15000;try{const d=await spot('get_currently_playing',{}),x=d.item,id=x&&x.uri?.startsWith('spotify:track:')&&x.id,was=NOW?.id;npE='';
+  if(id){const im=x.album?.images||[];NOW={id,n:x.name,a:(x.artists||[]).map(a=>({n:a.name,id:a.id||String(a.uri).split(':').pop()})),al:x.album?.name||'',ms:x.duration_ms||0,img:(im.filter(i=>(i.width||300)>=64).pop()||im[0])?.url||'',prog:d.progress_ms||0,play:!!d.is_playing,at:Date.now()};w=NOW.play?Math.min(8000,NOW.ms-NOW.prog+1200):15000}else NOW=null;
+  if(was!==NOW?.id&&NPM&&!$('pan').contains(document.activeElement)){flush();sel=nowSong()?.id||null;panel()}}catch(e){npE=why(e);w=30000}npBar();npT=setTimeout(npLoop,Math.max(1500,w))}
+document.addEventListener('visibilitychange',()=>document.hidden||npLoop());
+const ctl=async(tool,input)=>{if(!db?.canControl())return say(why({code:db?.hasSpotify()?'need_controls':'server_not_connected'}),1);try{await spot(tool,input||{});setTimeout(npLoop,450)}catch(e){say(why(e),1);npLoop()}};
+$('nbc').onclick=e=>{const p=e.target.closest('button')?.dataset.pl;if(!p||!NOW)return;if(p!=='toggle')return ctl(p);const on=NOW.play;NOW={...NOW,prog:npPos(),at:Date.now(),play:!on};npBar();ctl(on?'pause':'play')};
+$('nbp').oninput=()=>{npDrag=true;$('nb1').textContent=mmss(+$('nbp').value)};$('nbp').onchange=()=>{npDrag=false;const ms=+$('nbp').value;NOW={...NOW,prog:ms,at:Date.now()};ctl('seek',{ms})};
+$('nba').onclick=()=>db.connect();$('nbt').onclick=()=>openNP();
+// Play a song in the Spotify app, followed by the next songs on the list so Next keeps working.
+const playSong=t=>{const i=shown.findIndex(x=>x.id===t.id),l=(i<0?[t]:shown.slice(i,i+50)).filter(real).map(x=>'spotify:track:'+x.id);ctl('play',{uris:l})};
+function openNP(){NPM=true;BR=null;flush();sel=nowSong()?.id||null;lastSel=sel||lastSel;panel();$('pan').scrollTop=0;npLoop();setTimeout(tabs,0)}
+function npNone(){const h='<div class="act" style="margin-top:0"><button class="b" id="x">Close</button></div>';if(!db?.hasSpotify())return h+'<h2>Now playing</h2><p>Connect Spotify on this device to see and control what’s playing.</p><button class="b go" id="npc">Connect Spotify</button>';
+ if(!NOW)return h+'<h2>Nothing is playing</h2><p>'+esc(npE||'Start a song in Spotify, or open any song here and press Play. Songs loaded on a Serato deck may not show up.')+'</p>';
+ return h+`<p style="color:var(--brass);font-weight:650;margin:0 0 2px">Now playing on Spotify</p><h2>${esc(NOW.n)}</h2><p>${esc(NOW.a.map(a=>a.n).join(', '))} · ${mmss(NOW.ms)}</p><p>This song isn’t in your library yet. Add it to tag it, get suggestions and use it in a set.</p><div class="act"><button class="b go" data-an="s">Add to salsa</button><button class="b go" data-an="b">Add to bachata</button></div>`}
+$('pan').addEventListener('click',e=>{if(e.target.id==='npc')return db.connect();if(e.target.id==='x'&&!by(sel)){NPM=false;panel();return}const f=e.target.dataset.an;if(f&&NOW){addSong({id:NOW.id,n:NOW.n,a:NOW.a,al:NOW.al,ms:NOW.ms},f);sel=NOW.id;panel()}});
+$('pan').addEventListener('submit',e=>{e.preventDefault();const t=by(sel);if(e.target.id==='npf'&&t){if(PH.matches)$('npq').blur();npAsk(t,$('npq').value)}});
+// Ask about the song that is playing. Plain questions are answered from your library and about.js; the rest goes to the same Ask box logic.
+function npAsk(t,text){const q=' '+norm(text)+' ',A=$('npa'),p=x=>`<p style="color:var(--ink);margin:10px 0">${x}</p>`,g=genre(t).v,b=bpm(t);if(!q.trim())return;
+ const dir=/ (more energy|raise|lift|pick (it|things) up|higher energy|turn it up|mas energia) /.test(q)?'up':/ (less energy|lower|bring (it|things) down|calm (it )?down|cool (it )?down|menos energia) /.test(q)&&!/ bpm /.test(q)?'down':/ (hold|keep) (it|the energy|steady)/.test(q)?'hold':'';
+ if(dir){EN=dir;$('pan').querySelectorAll('[data-en]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.en===EN));$('rcs').innerHTML=recH(t);A.innerHTML=p({up:'Lifting the energy.',down:'Bringing it down.',hold:'Holding steady.'}[dir]+' The suggestions below are updated.');return}
+ const ask=/ (who|whos|what|whats|which|where|how|tell|history|about|quien|que|cual|donde) /.test(q),nx=/ (next|after|play|mix|goes|fits|like) /.test(q);
+ if(ask&&!nx){if(/ (history|genre|style|genero|estilo|historia) /.test(q)){A.innerHTML=g?p('<b>'+esc(g)+'.</b> '+esc(GH[g]||'I have no history written for this style yet.')):p('This song has no genre yet. Set one below.');return}
+  if(/ (artist|singer|band|who|whos|quien|him|her|them) /.test(q)){A.innerHTML=t.a[0]?'<div style="margin-top:10px"><b>'+esc(t.a[0].n)+'</b>'+artH(t.a[0])+'</div>':p('No artist is listed.');return}
+  if(/ (bpm|tempo|fast) /.test(q)){A.innerHTML=p(b.v?(b.est?'About ':'')+b.v+' BPM. '+esc(b.src)+'.':'No BPM yet. Use Tap tempo below.');return}
+  if(/ (key|tono) /.test(q)){const k=key(t);A.innerHTML=p(k?esc(k)+' ('+CAM[k]+'). It mixes well with '+KEYS.flat().filter(x=>x!==k&&fits(k,x)).map(x=>x+' ('+CAM[x]+')').join(', ')+'.':'No key set yet.');return}
+  if(/ (from|country|origin|where|donde) /.test(q)){const o=origin(t);A.innerHTML=p(o.v?esc(o.v)+'. '+esc(o.src)+'.':'No origin set yet.');return}
+  if(/ (long|length) /.test(q)){A.innerHTML=p(len(t)+' long.');return}if(/ instruments? /.test(q)){const i=instOf(t);A.innerHTML=p(i.length?esc(i.join(', '))+'.':'None marked yet. Pick them below.');return}}
+ lastSel=t.id;const R=askFn(text);if(R.need){A.innerHTML=p('This song has no BPM yet, so I can’t compare others to it. Tap the tempo below first.');return}
+ const l=R.plain?lib.t.filter(x=>norm(x.n+' '+x.a.map(a=>a.n).join(' ')+' '+noteOf(x)).includes(q.trim())).map(x=>[x,'']):[...R.m].map(([id,v])=>[by(id),v.why]).filter(x=>x[0]&&x[0].id!==t.id);
+ A.innerHTML=p(l.length?'<b>'+l.length+' song'+(l.length>1?'s':'')+'</b>'+(R.say?.length?': '+esc(R.say.join(', ')):'')+'.'+(R.left?.length?' Nothing matched everything, so I left out: '+esc(R.left.join(', '))+'.':''):'I couldn’t find anything for that. Try a style, tempo, sound or country.')+l.slice(0,6).map(([x,w])=>mini(x,w)).join('')+(l.length>6?`<button class="b" style="margin-top:8px" data-all="${esc(text)}">Show all ${l.length}</button>`:'')}
+
+// ---- Browse: every artist, playlist and style in your library.
+const brN=()=>{const o={};lib.t.forEach(t=>t.a.forEach(a=>{(o[a.id]||=({id:a.id,n:a.n,c:0})).c++}));return Object.values(o)};
+function brD(){const p=$('br');p.hidden=!BR||!!by(sel)||NPM;$('brb').setAttribute('aria-pressed',!!BR);if(p.hidden)return;const f=document.activeElement?.id==='brq',at=p.scrollTop;
+ const top=(back)=>`<div class="act" style="margin-top:0"><button class="b" id="brx">Close</button>${back?'<button class="b" id="brk">Back</button>':''}</div>`;
+ if(BR.v==='a'&&BR.id){const l=songsBy(BR.id).sort((x,y)=>x.n.localeCompare(y.n)),a=l[0]?.a.find(a=>a.id===BR.id);if(!a){BR.id='';return brD()}
+  p.innerHTML=top(1)+`<h2>${esc(a.n)}</h2>${artH(a)}<div class="act"><button class="b go" id="brs">Show in song list</button>${/^\w{22}$/.test(a.id)?`<a class="b" style="display:inline-flex;align-items:center;text-decoration:none" href="https://open.spotify.com/artist/${esc(a.id)}" target="_blank" rel="noopener">Full catalog on Spotify</a>`:''}</div>${l.map(t=>mini(t,genre(t).v)).join('')}`;return}
+ if(BR.v==='g'&&BR.id){const n=lib.t.filter(t=>genre(t).v===BR.id),c={};n.forEach(t=>t.a[0]&&(c[t.a[0].id]||=({...t.a[0],c:0})).c++);
+  p.innerHTML=top(1)+`<h2>${esc(BR.id)}</h2><p style="color:var(--ink);line-height:1.5">${esc(GH[BR.id]||'No history written for this one yet.')}</p><div class="act"><button class="b go" id="brs">Show ${n.length} song${n.length===1?'':'s'}</button></div><h3>Most in your library</h3>${Object.values(c).sort((x,y)=>y.c-x.c).slice(0,12).map(a=>`<button class="bi" data-ba="${esc(a.id)}"><span>${esc(a.n)}</span><small>${a.c}</small></button>`).join('')}`;return}
+ const q=norm(BR.q),tab=(v,l)=>`<button class="b" data-bv="${v}" aria-pressed="${BR.v===v}">${l}</button>`;let h='';
+ if(BR.v==='a'){let L='';h=brN().filter(a=>!q||norm(a.n).includes(q)).map(a=>[a,norm(a.n).replace(/^(the|los|las|el|la) /,q?'$&':'$&')]).sort((x,y)=>x[1].localeCompare(y[1])).map(([a,k])=>{const c=/[a-z]/.test(k[0]||'')?k[0].toUpperCase():'#',s=c!==L?`<div class="bl">${L=c}</div>`:'';return s+`<button class="bi" data-ba="${esc(a.id)}"><span>${esc(a.n)}</span><small>${a.c} song${a.c>1?'s':''}</small></button>`}).join('')}
+ if(BR.v==='p'){const cnt={},hit={};lib.t.forEach(t=>{const m=q&&t.a.some(a=>norm(a.n).includes(q));t.p.forEach(u=>{cnt[u]=(cnt[u]||0)+1;if(m)hit[u]=(hit[u]||0)+1})});h=PL.filter(x=>!q||norm(x.name).includes(q)||hit[x.uri]).sort((x,y)=>(q?(hit[y.uri]||0)-(hit[x.uri]||0):0)||x.name.localeCompare(y.name)).map(x=>`<button class="bi" data-bp="${esc(x.uri)}"><span>${esc(x.name)}</span><small>${hit[x.uri]?hit[x.uri]+' by “'+esc(BR.q.trim())+'”':(cnt[x.uri]||0)+' songs'}</small></button>`).join('')}
+ if(BR.v==='g'){const c={};lib.t.forEach(t=>{const g=genre(t).v;if(g)c[g]=(c[g]||0)+1});h=Object.keys(c).filter(g=>!q||norm(g).includes(q)).sort((x,y)=>x.localeCompare(y)).map(g=>`<button class="bi" data-bg="${esc(g)}"><span>${esc(g)}</span><small>${c[g]} songs</small></button>`).join('')}
+ p.innerHTML=top()+`<div id="brt">${tab('a','Artists')+tab('p','Playlists')+tab('g','Styles')}</div><input id="brq" type="search" value="${esc(BR.q)}" placeholder="${{a:'Find an artist',p:'Playlist name, or an artist in it',g:'Find a style'}[BR.v]}" aria-label="Find">${h||'<p style="margin-top:14px">Nothing matches that.</p>'}`;
+ p.scrollTop=at;if(f){const i=$('brq');i.focus();i.setSelectionRange(i.value.length,i.value.length)}}
+const brShow=x=>{endAsk();F={...blank(),...x};$('fa').value=F.a;$('q').value='';if(PH.matches)BR=null;limit=120;brD();setP();draw();$('list').scrollTop=0};
+$('brb').onclick=()=>{const on=BR&&!by(sel)&&!NPM;flush();sel=null;NPM=false;BR=on?null:{v:'a',q:'',id:''};panel()};
+$('br').addEventListener('input',e=>{if(e.target.id==='brq'){BR.q=e.target.value;$('br').scrollTop=0;brD()}});
+$('br').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.go)return pick(d.go,1);if(d.add){toggle(d.add);return brD()}
+ if(b.id==='brx'){BR=null;brD();setP()}if(b.id==='brk'){BR.id='';brD();$('br').scrollTop=0}if(d.bv){BR={v:d.bv,q:'',id:''};brD();$('br').scrollTop=0}if(d.ba){BR={...BR,v:'a',id:d.ba};brD();$('br').scrollTop=0}if(d.bg){BR.id=d.bg;brD();$('br').scrollTop=0}if(d.bp)brShow({p:d.bp});
+ if(b.id==='brs')brShow(BR.v==='g'?{g:BR.id}:{a:brN().find(a=>a.id===BR.id)?.n||''})});
+
+// ---- Adding single songs: from a Spotify search, from new Shazams, from what is playing, or typed in by hand. Kept in config/added.
+let ADD={t:[],no:[]},INB=[];
+const asT=(e,id)=>({id,n:e.name||'Untitled',a:(e.creators||[]).map(c=>({n:c.name,id:String(c.uri).split(':').pop()})),al:e.parent?.name||'',ms:+e.playback?.duration_ms||0});
+const mergeAdd=()=>{const have=new Map(lib.t.map(t=>[t.id,t]));ADD.t.forEach(x=>{const h=have.get(x.id);if(h){if(!h.p.includes('added'))h.p.push('added')}else{const{f,...t}=x;lib.t.push({...t,b:0,p:['added'],...(f==='b'?{fm:'b'}:{})})}});const ids=new Set(ADD.t.map(x=>x.id));lib.t=lib.t.filter(t=>{if(ids.has(t.id)||!t.p.includes('added'))return true;t.p=t.p.filter(u=>u!=='added');return t.p.length>0})};
+const putAdd=o=>{ADD=o;mergeAdd();store.set('lib',lib);soon();adN();db?.doc('config/added').set(ADD).catch(e=>say('Could not save: '+e.message,1))};
+const addSong=(x,f)=>{if(!plOk)return say('Your library has not loaded yet. Try again in a moment.',1);putAdd({t:[...ADD.t.filter(y=>y.id!==x.id),{...x,f}],no:ADD.no});say('Added to '+(f==='b'?'bachata':'salsa')+': '+x.n)};
+const dropAdd=t=>{putAdd({t:ADD.t.filter(x=>x.id!==t.id),no:[...new Set([...ADD.no,t.id])]});say('Removed: '+t.n)};
+const putInbox=l=>{const k=x=>x.map(y=>y.id).join();if(k(l)===k(INB))return;INB=l;adN();db?.doc('config/inbox').set({t:l}).catch(()=>0)};
+const inbox=()=>INB.filter(x=>!by(x.id)&&!ADD.no.includes(x.id)),adN=()=>{const n=inbox().length;for(const i of['adb','ad2'])$(i).textContent='Add songs'+(n?' ('+n+' new)':'')};
+const arH=(x,no)=>`<div class="ar"><div><b>${esc(x.n)}</b><small>${esc(x.a.map(a=>a.n).join(', '))} · ${mmss(x.ms)} · <a href="https://open.spotify.com/track/${esc(x.id)}" target="_blank" rel="noopener">Spotify</a></small></div>${by(x.id)?'<small style="grid-column:2/4">In your library</small>':`<button class="b" data-as="${esc(x.id)}">Salsa</button><button class="b" data-ab="${esc(x.id)}">Bachata</button>`}${no&&!by(x.id)?`<button class="lnk" style="grid-column:1/-1;font-size:14px" data-ax="${esc(x.id)}">Skip this one</button>`:''}</div>`;
+let FND=[];const adD=()=>{$('adr').innerHTML=FND.map(x=>arH(x)).join('');const l=inbox();$('adi').innerHTML=l.length?l.map(x=>arH(x,1)).join(''):'<p>In the Shazam app, open Settings, connect Spotify and turn on syncing. After that, every song you Shazam lands in “My Shazam Tracks”. At the next sync, songs by artists you already have are added for you, and the rest wait here.</p>'};
+const openAdd=q=>{if($('set').open)$('set').close();FND=[];$('adq').value=q||'';adD();$('addd').showModal();$('addd').scrollTop=0;if(q)adS(q);setTimeout(tabs,0)};
+async function adS(q){q=q.trim();if(!q)return;const z=/discover(?:ed)?\s+(.+?)\s+by\s+(.+?)(?:\.\s|\.?\s*https?:|$)/i.exec(q);if(z)q=z[1]+' '+z[2];else if(/^https?:/.test(q)&&!/spotify\.com|spotify:/.test(q)){$('adr').innerHTML='<p>I can only read Spotify links. Type the song and artist instead.</p>';return}
+ if(!db?.hasSpotify()){$('adr').innerHTML='<p>Connect Spotify on this device first, under '+(PH.matches?'More':'Sources')+'.</p>';return}$('adr').innerHTML='<p>Searching…</p>';
+ try{const d=await spot('search',{q});FND=d.entities.map(e=>asT(e,String(e.uri).split(':').pop()));adD();if(!FND.length)$('adr').innerHTML='<p>Spotify found nothing for that. Check the spelling, or try only the title.</p>'}catch(e){$('adr').innerHTML='<p>'+esc(why(e))+'</p>'}}
+$('adb').onclick=()=>openAdd();$('ad2').onclick=()=>openAdd();$('fsp').onclick=()=>openAdd(F.q);$('adx').onclick=()=>$('addd').close();$('adf').onsubmit=e=>{e.preventDefault();$('adq').blur();adS($('adq').value)};
+$('addd').addEventListener('click',e=>{const d=e.target.dataset,id=d.as||d.ab||d.ax;if(!id)return;const x=[...FND,...INB].find(x=>x.id===id);if(d.ax)putAdd({t:ADD.t,no:[...ADD.no,id]});else if(x)addSong(x,d.as?'s':'b');adD()});
+$('adm').onsubmit=e=>{e.preventDefault();const n=$('amt').value.trim(),a=$('ama').value.trim(),k=lib.t.flatMap(t=>t.a).find(x=>norm(x.n)===norm(a));if(!n||!a)return;const id='own-'+Date.now().toString(36);addSong({id,n,a:[k||{n:a,id:'own-'+norm(a).replace(/ /g,'-').slice(0,50)}],al:'',ms:0},e.submitter?.value||'s');save('tags',id,{owned:true});$('adm').reset()};
+// Keep Spotify in step while the app is open.
+let SYE=store.get('syev',1);$('sye').value=SYE;$('sye').onchange=()=>{SYE=+$('sye').value;store.set('syev',SYE);say(SYE?'It will sync every '+(SYE===1?'hour':SYE+' hours')+' while the app is open.':'It will only sync when you press Sync.')};
+const auto=()=>{if(SYE&&db&&plOk&&PL.length&&!busy&&navigator.onLine&&db.hasSpotify()&&Date.now()-lib.at>SYE*36e5)sync(1)};setInterval(auto,3e5);document.addEventListener('visibilitychange',()=>document.hidden||setTimeout(auto,4000));
+// Exported Apple Music / iTunes library: marks files you own and lends BPMs. Read only.
+$('itf').onchange=async e=>{const f=e.target.files[0];if(!f)return;const M=m=>$('itm').textContent=m;M('Reading your library…');try{const x=new DOMParser().parseFromString(await f.text(),'text/xml'),v=(d,k)=>{for(const c of d.children)if(c.tagName==='key'&&c.textContent===k)return c.nextElementSibling;return null},root=x.querySelector('plist > dict'),T=root&&v(root,'Tracks');if(!T)throw Error('That is not an exported music library. In the Music app choose File, Library, Export Library.');
+  const st=s=>norm(String(s).replace(/\s*[-(\[][^-()\[\]]*remaster[^)\]]*[)\]]?\s*$/i,'')),ix={};lib.t.forEach(t=>(ix[st(t.n)]||=[]).push(t));const rows={};let n=0;
+  for(const d of T.children){if(d.tagName!=='dict')continue;n++;const g=k=>v(d,k)?.textContent||'',c=ix[st(g('Name'))];if(!c)continue;const a=norm(g('Artist')),ms=+g('Total Time')||0,own=g('Track Type')==='File'&&!/apple music/i.test(g('Kind')),b=+g('BPM')||0;c.forEach(t=>{if(ms&&t.ms&&Math.abs(ms-t.ms)>3000||!t.a.some(y=>{const z=norm(y.n);return z&&(a.includes(z)||z.includes(a))}))return;const r=rows[t.id]||={};if(own)r.o=1;if(b>=40&&b<=260)r.b=b})}
+  for(const k in rows)if(!rows[k].o&&!rows[k].b)delete rows[k];await db.doc('config/itunes').set({rows,at:new Date().toLocaleDateString('en-CA')});const o=Object.values(rows);M('Read '+n+' songs. '+o.filter(r=>r.o).length+' in your library are files you own, and '+o.filter(r=>r.b).length+' have a BPM.')}catch(x){M(x.message)}};
+
+function sources(){$('pls').innerHTML=PL.map((p,i)=>[p,i]).sort((a,b)=>a[0].name.localeCompare(b[0].name)).map(([p,i])=>`<div class="pl"><div>${esc(p.name)}</div><span>${esc(p.pick?'salsa and bachata only':p.genre||p.fam)}</span><button class="b" data-rm="${i}" aria-label="Remove ${esc(p.name)}">Remove</button></div>`).join('')||'<p>No playlists yet.</p>';
  const n=Object.keys(SE).length;$('ser').textContent=n?n+' songs with Serato details, read '+(seAt||'earlier')+'.':'No Serato details yet.'}
 $('setb').onclick=()=>{sources();$('pld').open=!PH.matches;$('set').showModal();$('set').scrollTop=0};$('sx1').onclick=()=>$('set').close();$('sx').onclick=()=>$('set').close();
 const savePL=async l=>{if(!db||!plOk)return say('Your playlist list has not loaded yet.',1);const old=PL;const os=SKIP;SKIP=[...new Set([...SKIP,...old.map(p=>p.uri)])].filter(u=>!l.some(p=>p.uri===u));PL=l;sources();soon();try{await db.doc('config/playlists').set({list:l,skip:SKIP})}catch(e){PL=old;SKIP=os;sources();soon();say('Could not save: '+e.message,1)}};
@@ -515,15 +667,19 @@ const icon=()=>{const c=document.createElement('canvas');c.width=c.height=256;co
    b.onclick=async()=>{on=!on;store.set('float',on);lab();try{await d.window.setOptions(on?S:N)}catch(e){on=!on;store.set('float',on);lab();say('This window could not float: '+e.message,1)}}}
   else{const b=$('inst'),st=async()=>{const s=await d.install?.state();b.hidden=s!=='available'&&!(s==='installed'&&d.install.open);b.textContent=s==='installed'?'Open the app':'Install on this computer';b.onclick=()=>(s==='installed'?d.install.open():d.install.request()).then(st).catch(e=>say('Could not install: '+e.message,1))};st().catch(()=>{})}});
  const M=use('mcp');[db,mcp]=await Promise.all([use('db'),M]);
- if(!db){say('Sign in to load your playlists and saved tags.',1);return}
+ npLoop();if(!db){say('Sign in to load your playlists and saved tags.',1);return}
  const slow=setTimeout(()=>say('Your saved data is slow to load. Still trying…',1),10000);let tried=false;
  const dead=e=>{clearTimeout(slow);say('Saved data is unavailable: '+e.message,1)};
  db.doc('config/shelf').onSnapshot(s=>{if(s.exists){shAt=s.data().at;if(shAt>lib.at&&!s.metadata.fromCache)fromShelf()}},dead);
- db.doc('config/playlists').onSnapshot(s=>{if(s.exists){PL=s.data().list.map(x=>({...x}));SKIP=s.data().skip||[]}if(!s.metadata.fromCache){plOk=true;clearTimeout(slow);if(!tried){tried=true;if(!PL.length)say('Add your playlists under Sources to begin.');else if(Date.now()-Math.max(lib.at,shAt)>432e5&&navigator.onLine&&db.hasSpotify())sync();else if(lib.at)fresh(1);else if(!shAt)say(db.hasSpotify()?'Press Sync Spotify to load your songs.':'Open Sources and press Connect Spotify.')}}if(!busy)soon()},dead);
+ db.doc('config/playlists').onSnapshot(s=>{if(s.exists){PL=s.data().list.map(x=>({...x}));SKIP=s.data().skip||[]}if(!s.metadata.fromCache){plOk=true;clearTimeout(slow);if(!tried){tried=true;if(!PL.length)say('Add your playlists under Sources to begin.');else if(Date.now()-Math.max(lib.at,shAt)>(SYE||12)*36e5&&navigator.onLine&&db.hasSpotify())sync();else if(lib.at)fresh(1);else if(!shAt)say(db.hasSpotify()?'Press Sync Spotify to load your songs.':'Open Sources and press Connect Spotify.')}}if(!busy)soon()},dead);
  db.doc('serato/data').onSnapshot(s=>{if(s.exists){SE=s.data().rows||{};seAt=s.data().imported}soon()},dead);
  db.collection('config').onSnapshot(s=>{const o={};s.docs.forEach(d=>{if(d.id.startsWith('set_'))o[d.id]=d.data()});SL={...o,...SD};if(!s.metadata.fromCache){if(!cur())cs=live()[0]||'';if(Object.keys(SD).length)sendSets()}setP();mark()},dead);
  db.doc('config/classics').onSnapshot(s=>{if(s.exists){CL=s.data().list||[];for(const k in clc)delete clc[k];soon()}},dead);
  db.doc('config/found').onSnapshot(s=>{if(s.exists){const d=s.data();FD={rows:d.rows||{},artists:d.artists||{}};soon()}},dead);
+ db.doc('config/played').onSnapshot(s=>{if(s.exists){PD=s.data().ids||{};store.set('pld',PD);soon()}},dead);
+ db.doc('config/added').onSnapshot(s=>{if(s.exists){const d=s.data();ADD={t:d.t||[],no:d.no||[]};mergeAdd();soon()}},dead);
+ db.doc('config/inbox').onSnapshot(s=>{if(s.exists){INB=s.data().t||[];adN()}},dead);
+ db.doc('config/itunes').onSnapshot(s=>{if(s.exists){IT=s.data().rows||{};soon()}},dead);
  db.doc('config/tempo').onSnapshot(s=>{if(s.exists){EX=s.data().rows||{};soon()}},dead);
  const col=(n,set)=>db.collection(n).onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());set(o,!s.metadata.fromCache);soon()},dead);
  const re=()=>{if(sel&&!$('pan').contains(document.activeElement))panel()};

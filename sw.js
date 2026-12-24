@@ -1,5 +1,5 @@
 // Keeps the app opening without internet. Uses the network first, so updates arrive, but does not wait long on a weak signal.
-const V = 'v8', F = ['./', 'config.js', 'know.js', 'ask.js', 'backend.js', 'supabase.js', 'manifest.webmanifest', 'icon.png', 'icon-192.png', 'phone.svg'];
+const V = 'v9', F = ['./', 'config.js', 'know.js', 'ask.js', 'about.js', 'backend.js', 'supabase.js', 'manifest.webmanifest', 'icon.png', 'icon-192.png', 'phone.svg'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(F.map(f => new Request(f, { cache: 'no-cache' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V && x !== 'fonts').map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => { const u = new URL(e.request.url); if (e.request.method !== 'GET') return;

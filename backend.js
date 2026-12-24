@@ -11,12 +11,12 @@ const rnd = () => b64(crypto.getRandomValues(new Uint8Array(48)));
 async function connect() {
   const v = rnd(), state = rnd(); ls.set('sp_login', { v, state });
   const ch = b64(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(v)));
-  location.href = 'https://accounts.spotify.com/authorize?' + new URLSearchParams({ client_id: C.spotifyClientId, response_type: 'code', redirect_uri: home, state, code_challenge_method: 'S256', code_challenge: ch, scope: 'playlist-read-private playlist-read-collaborative user-read-currently-playing' });
+  location.href = 'https://accounts.spotify.com/authorize?' + new URLSearchParams({ client_id: C.spotifyClientId, response_type: 'code', redirect_uri: home, state, code_challenge_method: 'S256', code_challenge: ch, scope: 'playlist-read-private playlist-read-collaborative user-read-currently-playing user-read-playback-state user-modify-playback-state' });
 }
 async function token(body) {
   const r = await fetch('https://accounts.spotify.com/api/token', { method: 'POST', body: new URLSearchParams({ client_id: C.spotifyClientId, ...body }) });
   if (!r.ok) { if (r.status < 500) ls.del('sp'); throw err(r.status < 500 ? 'needs_reauth' : 'upstream_error', 'sign-in failed', { retryable: r.status >= 500 }) }
-  const d = await r.json(); ls.set('sp', { a: d.access_token, r: d.refresh_token || body.refresh_token, x: Date.now() + (d.expires_in - 60) * 1000 });
+  const d = await r.json(); ls.set('sp', { a: d.access_token, r: d.refresh_token || body.refresh_token, x: Date.now() + (d.expires_in - 60) * 1000, s: d.scope ?? ls.get('sp')?.s ?? '' });
 }
 let renewing;
 async function access() {
@@ -32,6 +32,19 @@ async function get(path, again) {
   if (r.status === 429) throw err('rate_limited', '', { retryable: true, retryAfterMs: Math.min(30, +r.headers.get('Retry-After') || 3) * 1000 });
   if (!r.ok) throw err('upstream_error', r.status === 403 ? 'it does not allow this account or playlist' : r.status === 404 ? 'playlist not found' : 'error ' + r.status, { retryable: r.status >= 500 });
   return r.json();
+}
+// Play controls act on the Spotify app that is open on your phone or computer. Nothing is mixed or streamed here.
+async function send(method, path, body, dev) {
+  const u = path + (dev ? (path.includes('?') ? '&' : '?') + 'device_id=' + dev : '');
+  const r = await fetch(SP + u, { method, headers: { Authorization: 'Bearer ' + await access(), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
+  if (r.ok) return {};
+  const why = await r.json().then(j => j.error?.reason || j.error?.message || '').catch(() => '');
+  if (r.status === 404 && !dev) { const d = (await get('/me/player/devices')).devices || [], p = d.find(x => x.is_active) || d.find(x => !x.is_restricted); if (p) return send(method, path, body, p.id); throw err('no_device') }
+  if (r.status === 404) throw err('no_device');
+  if (r.status === 403 && /scope/i.test(why)) throw err('need_controls'); if (r.status === 401) throw err('need_controls');
+  if (r.status === 403 && /premium/i.test(why)) throw err('need_premium');
+  if (r.status === 429) throw err('rate_limited');
+  throw err('upstream_error', 'it could not do that right now' + (why ? ' (' + why.toLowerCase().replace(/_/g, ' ') + ')' : ''));
 }
 const track = t => ({ uri: t.uri, name: t.name, creators: (t.artists || []).map(a => ({ name: a.name, uri: a.uri || '' })), parent: { name: t.album?.name }, playback: { duration_ms: t.duration_ms } });
 // Spotify's tempo, only if this Spotify app is allowed to read it. One refusal turns it off until the next sync.
@@ -54,7 +67,10 @@ const tools = {
     for (let o = 0; o < 1000; o += 50) { const d = await get('/me/playlists?limit=50&offset=' + o); out.push(...(d.items || []).filter(p => p?.owner?.id === me)); if (!d.next) break }
     return { playlists: out.map(p => ({ uri: 'spotify:playlist:' + p.id, name: p.name })) };
   },
-  get_currently_playing: () => get('/me/player/currently-playing')
+  get_currently_playing: () => get('/me/player/currently-playing'),
+  play: ({ uris }) => send('PUT', '/me/player/play', uris ? { uris } : null), pause: () => send('PUT', '/me/player/pause'), next: () => send('POST', '/me/player/next'), previous: () => send('POST', '/me/player/previous'),
+  seek: ({ ms }) => send('PUT', '/me/player/seek?position_ms=' + Math.round(ms)),
+  search: async ({ q }) => { const m = /track[/:](\w{22})/.exec(q); return { entities: (m ? [await get('/tracks/' + m[1])] : (await get('/search?type=track&limit=10&q=' + encodeURIComponent(q))).tracks?.items || []).filter(Boolean).map(track) } }
 };
 
 // ---- Supabase ----
@@ -93,7 +109,7 @@ const shelf = {
 };
 const sub = f => { subs.push(f); setTimeout(f, 0) };
 const db = {
-  shelf, waiting, hasSpotify: () => !!ls.get('sp'),
+  shelf, waiting, hasSpotify: () => !!ls.get('sp'), canControl: () => /modify-playback/.test(ls.get('sp')?.s || ''), connect,
   many: async rows => { for (let i = 0; i < rows.length; i += 400) await put(rows.slice(i, i + 400).map(([p, d]) => [p, JSON.parse(JSON.stringify(d))])) },
   doc: p => ({ onSnapshot: f => sub(() => f(snap(p))), set: d => put([[p, JSON.parse(JSON.stringify(d))]]) }),
   collection: c => ({ onSnapshot: f => sub(() => f({ docs: [...cache.keys()].filter(k => k.startsWith(c + '/')).map(snap), metadata: { fromCache: !loaded } })) })
@@ -111,7 +127,7 @@ addEventListener('DOMContentLoaded', async () => {
   sb = supabase.createClient(C.supabaseUrl, C.supabaseKey, { auth: { flowType: 'implicit' } });
   const label = () => el('spc').textContent = ls.get('sp') ? 'Reconnect Spotify' : 'Connect Spotify'; label();
   el('spc').onclick = connect;
-  el('out').onclick = async () => { if (waiting() && !confirm('Some changes have not been sent yet and would be lost. Sign out anyway?')) return; await sb.auth.signOut(); ['sp', 'docs', 'lib', 'fil', 'sd', 'cs', 'so', 'out'].forEach(ls.del); location.reload() };
+  el('out').onclick = async () => { if (waiting() && !confirm('Some changes have not been sent yet and would be lost. Sign out anyway?')) return; await sb.auth.signOut(); ['sp', 'docs', 'lib', 'fil', 'sd', 'cs', 'so', 'out', 'pld', 'syev'].forEach(ls.del); location.reload() };
   const say = e => /invalid login/i.test(e.message) ? 'That email and password don’t match. If you haven’t set a password yet, do it on your computer under Sources.' : /rate limit/i.test(e.message) ? 'Too many emails were requested. Use your password instead, or wait an hour.' : /fetch|network|load failed/i.test(e.message) ? 'No connection. Try again when you have a signal.' : e.message;
   el('lf').onsubmit = async e => { e.preventDefault(); const p = el('lpw').value; if (!p) { el('lpw').focus(); return note('Enter your password.') } el('lb').disabled = true; note('Signing you in…'); const { error } = await sb.auth.signInWithPassword({ email: el('lem').value.trim(), password: p }); el('lb').disabled = false; if (!error) el('lpw').value = ''; note(error ? say(error) : '') };
   el('lml').onclick = async () => { if (!el('lem').reportValidity()) return; el('lml').disabled = true; const { error } = await sb.auth.signInWithOtp({ email: el('lem').value.trim(), options: { emailRedirectTo: home, shouldCreateUser: false } }); el('lml').disabled = false; note(error ? say(error) : 'Check your email and open the link on this device.'); el('pf').hidden = !!error };
