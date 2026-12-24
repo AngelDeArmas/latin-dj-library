@@ -33,7 +33,7 @@ async function get(path, again, now) {
   const r = await fetch(SP + path, { headers: { Authorization: 'Bearer ' + await access() } });
   if (r.status === 204) return {};
   if (r.status === 401 && !again) { const s = ls.get('sp'); if (s) ls.set('sp', { ...s, x: 0 }); return get(path, true) }
-  if (r.status === 429) { const e = slowDown(r); if (now || e.retryAfterMs > 90000 || again > 5) throw e; return get(path, (+again || 0) + 1) }
+  if (r.status === 429) { const e = slowDown(r); if (now || e.retryAfterMs > 90000 || again > 2) throw e; return get(path, (+again || 0) + 1) }
   hits = 0;
   if (!r.ok) throw err('upstream_error', r.status === 403 ? 'it does not allow this account or playlist' : r.status === 404 ? 'playlist not found' : 'error ' + r.status, { retryable: r.status >= 500 });
   return r.json();
