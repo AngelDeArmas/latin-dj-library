@@ -188,7 +188,7 @@ dialog p{font-size:15px;color:var(--dim);margin:0 0 10px}
 @media(hover:hover) and (min-width:761px) and (min-height:501px){.lf,.mt{opacity:0}.r:hover .lf,.r:hover .mt,.r:focus-within .lf,.r:focus-within .mt,.mt[aria-pressed=true]{opacity:1}}
 .tg{display:grid;grid-template-columns:repeat(4,auto);gap:6px;margin:8px 0 4px}.tg .b{padding:0 4px;font-size:15px;white-space:nowrap}
 .secs{margin-top:22px;border-bottom:1px solid var(--line)}.sec{border-top:1px solid var(--line);padding:0}.sec summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;min-height:56px;padding:8px 0;column-gap:12px}.sec summary:not(:has(span))::after,.sec[open] summary::after{grid-row:1}.sec summary::-webkit-details-marker{display:none}.sec summary::after{content:"";grid-row:1/span 2;grid-column:2;align-self:center;width:9px;height:9px;margin-right:5px;border:solid var(--dim);border-width:0 2px 2px 0;transform:rotate(45deg)}.sec[open] summary::after{transform:rotate(225deg)}.sec summary span{grid-column:1;font-size:14px;font-weight:500;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sec[open] summary span{display:none}.sec[open]{padding-bottom:16px}.sec h3:first-of-type{margin-top:6px}.sec .nl{display:none}
-@media(max-width:760px),(max-height:500px){.lf,.mt,#sp #sc{display:none!important}.t{padding:9px 14px 9px 16px!important}.t .c:not(.z)::before{content:"· ";color:var(--dim)}body:not(.rev) .t .z{display:none}.t .g,.t .c{color:var(--dim)}.add{margin-right:12px}#tog{gap:6px}.row2 .b{padding:0 10px}.selm .t{padding-left:0!important}}
+@media(max-width:760px),(max-height:500px){.lf,.mt,#sp #sc{display:none!important}.t{padding:9px 14px 9px 16px!important}.t .c:not(.z)::before{content:"· ";color:var(--dim)}.t .z{display:none}.t .g,.t .c{color:var(--dim)}.add{margin-right:12px}#tog{gap:6px}.row2 .b{padding:0 10px}.selm .t{padding-left:0!important}}
 </style>
 <section id="gig" aria-label="Gig"><div id="gn"></div><div id="ge" role="group" aria-label="Energy direction"></div><div id="gf" role="group" aria-label="Style of the next song"></div><input id="gq" type="search" placeholder="Find any song" aria-label="Find any song" autocomplete="off" enterkeyhint="search"><div id="gl"></div></section>
 <main><div id="list"><div id="hs" class="hs" hidden></div><div id="ask" role="status" hidden></div><div id="rows"></div><button class="b" id="more" hidden>Show more</button><button class="b" id="fsp" hidden></button><div id="empty" hidden></div></div><aside id="pan" hidden aria-label="Song details"></aside><aside id="sp" hidden aria-label="Set list"></aside><aside id="br" hidden aria-label="Browse artists, playlists and styles"></aside></main>
@@ -300,10 +300,11 @@ let dup=null;const dkc={},dk=t=>dkc[t.id]??=norm(t.n.replace(/\s-\s[^-]*remaster
 const twin=t=>{if(!dup){dup={};lib.t.forEach(x=>{if(TG[x.id]?.bpm||SE[x.id]?.b||IT[x.id]?.b||EX[x.id]?.[0])(dup[dk(x)]??=[]).push(x)})}return dup[dk(t)]?.find(x=>x.id!==t.id&&x.ms&&Math.abs(x.ms-t.ms)<=3000)};
 function bpm(t){const m=TG[t.id]?.bpm;if(m)return{v:m,src:'Set by you'};
  const s=SE[t.id]?.b,x=IT[t.id]?.b||EX[t.id]?.[0],tw=s||x||t.b?null:twin(t),f=FD.rows[t.id]?.[0],r=s||x||t.b||(tw?0:f);if(!r)return tw?{v:bpm(tw).v,est:bpm(tw).est,src:'Copied from another copy of this song in your library'}:{v:0,src:'No BPM found'};
- const est=!(s||IT[t.id]?.b),w=est?'AcousticBrainz':s?'Serato':IT[t.id]?.b?'your Apple Music library':x?'Spotify (your old export)':'Spotify',g=norm(genre(t).v);
+ const est=!(s||IT[t.id]?.b),w=s?'Serato':IT[t.id]?.b?'your Apple Music library':x?'Spotify (your old export)':t.b?'Spotify':'AcousticBrainz',g=norm(genre(t).v);
  if(fam(t)==='salsa'&&r<115&&!/cha cha|bolero|not salsa|boogaloo/.test(g))return{v:Math.round(r*2),src:w+' says '+Math.round(r)+', doubled to salsa count'+(est?'. An estimate, so check it by ear':''),est};
  return{v:Math.round(r),src:'From '+w+(est?'. An estimate, so check it by ear':''),est}}
-const review=t=>!(genre(t).ok&&origin(t).ok);
+// Needs review: the tempo is missing, or is only an estimate you have not confirmed.
+const review=t=>{const b=bpm(t);return!b.v||!!b.est};
 
 // Ask: what the last request understood, and which songs it chose. SM/SX: select mode and the songs ticked.
 let qt,AK=null,SM=false,SX=new Set(),ux=null;
@@ -351,7 +352,7 @@ function draw(){dup=og=iuC=null;store.set('fil',F);
  setP();shown=filt().sort(cmp[F.so]||cmp.name);if(AK&&!AK.srt)shown.sort((a,b)=>AK.m.get(a.id).i-AK.m.get(b.id).i);if(F.h)shown.sort((a,b)=>maybe(a)-maybe(b));{const i=shown.findIndex(t=>t.id===sel);if(i>=0)lastI=i}
  const mo=F.m&&by(F.m);if(mo){const v=bpm(mo).v,d=t=>t===mo?-1:Math.abs(bpm(t).v-v);shown.sort((x,y)=>d(x)-d(y))}
  $('rows').innerHTML=shown.slice(0,limit).map(t=>`<div class="r${SM&&SX.has(t.id)?' sx':''}${done(t)?' pdd':''}">${SM?`<button class="ck2" role="checkbox" data-ck="${esc(t.id)}" aria-checked="${SX.has(t.id)}" aria-label="Select ${esc(t.n)}"></button>`:`<div class="lf">${flame(t)}${pdB(t)}</div>`}<button class="t${t.id===sel?' on':''}" data-id="${esc(t.id)}">${rowH(t)}</button><button class="mt" data-mt="${esc(t.id)}" ${F.m===t.id?'aria-pressed="true"':''} title="${bpm(t).v?'Show songs within 5 BPM':'No BPM yet. Open the song to add it'}">${bpm(t).v?'BPM Match':'Add BPM'}</button>${addB(t)}</div>`).join('');
- mbar();$('more').hidden=shown.length<=limit;$('count').textContent=lib.t.length?(shown.length===lib.t.length?'':shown.length+' of ')+lib.t.length+' songs':'';document.body.classList.toggle('rev',F.r);
+ mbar();$('more').hidden=shown.length<=limit;$('count').textContent=lib.t.length?(shown.length===lib.t.length?'':shown.length+' of ')+lib.t.length+' songs':'';
  opts($('fg'),'All genres',lib.t.map(t=>genre(t).v),F.g);opts($('fc'),'All countries',lib.t.map(country),F.c);
  $('fk').innerHTML='<option value="">All keys</option><option value="-">No key yet</option>'+KEYS.flat().map(k=>`<option value="${k}">${k} · ${CAM[k]}</option>`).join('')+'<optgroup label="Mixes well with">'+KEYS.flat().map(k=>`<option value="~${k}">Mixes with ${k} · ${CAM[k]}</option>`).join('')+'</optgroup>';$('fk').value=F.k;
  $('fp').innerHTML='<option value="">All playlists</option>'+[...PL].sort((a,b)=>a.name.localeCompare(b.name)).map(p=>`<option value="${esc(p.uri)}">${esc(p.name)}</option>`).join('')+(ADD.t.length?`<option value="added">Added one by one (${ADD.t.length})</option>`:'')+(n=>n||F.p==='#h'?`<option value="#h">Hidden songs (${n})</option>`:'')(lib.t.filter(t=>TG[t.id]?.hide).length);$('fp').value=F.p;$('fo').value=F.o;pdBar();
@@ -407,11 +408,11 @@ function panel(){const t=by(sel),p=$('pan');p.hidden=!t&&!NPM;setP();brD();if(p.
  ${NPM?`<div id="np"><form class="npq" id="npf"><input id="npq" placeholder="Ask about this song or what to play next" aria-label="Ask about this song" enterkeyhint="search" autocomplete="off"><button class="b go">Ask</button></form><div id="npa" role="status"></div><div class="ins" id="npx" style="margin-top:8px">${['Something faster after this one','Same style but slower','Same key, popular','Who is this artist?','History of this style'].map(x=>`<button data-aq="${x}">${x}</button>`).join('')}</div>${enH(t)}${ins}${nt}</div>`:''}
  <div class="two" style="margin-top:14px"><div><label for="eb">Dance BPM</label><input id="eb" type="number" inputmode="numeric" min="40" max="260" value="${b.v||''}" placeholder="–" ${dis}></div>
  <div><label for="ek">Key</label><select id="ek" ${dis}><option value="">Not set</option>${KEYS.map(p=>p.map(k=>`<option value="${k}" ${k===ky?'selected':''}>${k} · ${CAM[k]}</option>`).join('')).join('')}</select></div></div>
- <div class="tg"><button class="b" id="mp">BPM Match</button><button class="b" id="tap" ${dis} title="Or press the space bar on the beat">Tap tempo</button><button class="b" id="hf" ${dis}>Half</button><button class="b" id="db" ${dis}>Double</button></div><div class="src"><span id="bs">${esc(b.src)}</span><br>Key: <span id="ks">${esc(keyS(t).src)}</span></div>
+ <div class="tg"><button class="b" id="mp">BPM Match</button><button class="b" id="tap" ${dis} title="Or press the space bar on the beat">Tap tempo</button><button class="b" id="hf" ${dis}>Half</button><button class="b" id="db" ${dis}>Double</button></div>${b.v&&b.est?`<button class="b go" id="cb" style="width:100%;margin:2px 0 6px" ${dis}>Confirm ${b.v} BPM</button>`:''}<div class="src"><span id="bs">${esc(b.src)}</span><br>Key: <span id="ks">${esc(keyS(t).src)}</span></div>
  <label>Energy, 1 is calm and 5 is peak</label><div class="er" role="group" aria-label="Energy">${[1,2,3,4,5].map(n=>`<button data-er="${n}" aria-pressed="${TG[t.id]?.energy===n}" ${dis}>${n}</button>`).join('')}</div>
  <div class="secs">${sec('tags','Genre, origin and sound',[g.v||'No genre',og.v||'No origin',...instOf(t)].join(' · '),`<label for="eg">Genre</label><input id="eg" list="dg" value="${esc(g.v)}" ${dis}><div class="src">${esc(g.src)}</div>
  <label for="ea">Origin</label><input id="ea" list="dc" value="${esc(og.v)}" ${dis}><div class="src">${esc(og.src)}. Changing it updates every song by ${esc(t.a[0]?.n)}.</div>
- ${NPM?'':ins}<div class="act"><button class="b go" id="ok" ${dis}>Confirm and go to next</button><button class="b" id="un" ${last?'':'hidden'}>Undo</button></div>`,F.r)}
+ ${NPM?'':ins}<div class="act"><button class="b go" id="ok" ${dis}>Confirm and go to next</button><button class="b" id="un" ${last?'':'hidden'}>Undo</button></div>`)}
  ${NPM?(s?.n?`<p class="sn"><b>Serato note</b><br>${esc(s.n)}</p>`:''):sec('notes','Notes',[TG[t.id]?.note,s?.n].filter(Boolean).join(' · ')||'None yet',nt+(s?.n?`<p class="sn"><b>Serato note</b><br>${esc(s.n)}</p>`:''))}
  ${NPM?'':sec('next','What to play next','',enH(t))}
  ${t.a[0]||GH[g.v]?sec('about','Background','',(t.a[0]?`<h3>${esc(t.a[0].n)}</h3>${artH(t.a[0])}`:'')+(GH[g.v]?`<h3>${esc(g.v)}</h3><p>${esc(GH[g.v])}</p>`:'')):''}
@@ -478,9 +479,9 @@ let nT,nP=null;const flush=()=>{clearTimeout(nT);if(!nP)return;const p=nP;nP=nul
 $('pan').addEventListener('input',e=>{if(e.target.id!=='en'||!sel)return;nP={id:sel,v:e.target.value};clearTimeout(nT);nT=setTimeout(flush,900)});
 addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>document.hidden&&flush());
 let taps=[];const tap=t=>{const n=performance.now();if(taps.length&&(n-taps[taps.length-1].n>2500||taps[0].id!==t.id))taps=[];taps.push({n,id:t.id});if(taps.length>16)taps.shift();const c=taps.length;
- if(c<4){$('bs').textContent='Keep tapping on the beat: '+c+' of 4';return}const v=Math.round(60000*(c-1)/(n-taps[0].n));if(v<40||v>260)return;$('eb').value=v;$('bs').textContent='Tapped '+v+' BPM. Keep going to refine it.';clearTimeout(tap.w);tap.w=setTimeout(()=>save('tags',t.id,{bpm:v}),1200)};
+ if(c<4){$('bs').textContent='Keep tapping on the beat: '+c+' of 4';return}const v=Math.round(60000*(c-1)/(n-taps[0].n));if(v<40||v>260)return;$('eb').value=v;$('bs').textContent='Tapped '+v+' BPM. Keep going to refine it.';clearTimeout(tap.w);tap.w=setTimeout(()=>{save('tags',t.id,{bpm:v});if(sel===t.id)$('cb')?.remove()},1200)};
 $('pan').addEventListener('change',e=>{const t=by(sel),v=e.target.value;if(!t)return;switch(e.target.id){
- case'eb':save('tags',t.id,{bpm:Math.round(+v)||null});$('bs').textContent=bpm(t).src;break;case'eg':save('tags',t.id,{genre:canon(v,GEN)});break;
+ case'eb':save('tags',t.id,{bpm:Math.round(+v)||null});$('bs').textContent=bpm(t).src;$('cb')?.remove();break;case'eg':save('tags',t.id,{genre:canon(v,GEN)});break;
  case'ea':if(TG[t.id]?.song)save('tags',t.id,{song:null});if(t.a[0])save('artists',t.a[0].id,{country:canon(v,CTY),name:t.a[0].n});break;
  case'ek':save('tags',t.id,{key:v});$('ks').textContent=keyS(t).src;if(!v)e.target.value=key(t);break;case'en':flush();break;case'eo':save('tags',t.id,{owned:e.target.checked});break;default:return}
  const u=$('un');if(u)u.hidden=false});
@@ -495,6 +496,7 @@ $('pan').addEventListener('click',e=>{const t=by(sel),go=e.target.closest('[data
  if(D.aq){$('npq').value=D.aq;return npAsk(t,D.aq)}if(D.all){const q=D.all;flush();sel=null;NPM=false;lastSel=t.id;BR=null;SO=false;panel();runAsk(q);return}
  if(id==='ply')return playSong(t);if(id==='arm'){flush();sel=null;NPM=false;panel();return dropAdd(t)}
  if(id==='mp')return match(t);
+ if(id==='cb'){const v=bpm(t).v,i=shown.findIndex(x=>x.id===t.id),nx=F.r&&(shown[i+1]||shown.find(x=>x.id!==t.id));if(!v)return;save('tags',t.id,{bpm:v});if(nx)pick(nx.id,1);else panel();return}
  if(id==='tap')tap(t);
  if(id==='hd'){const h=!TG[t.id]?.hide;save('tags',t.id,{hide:h});chain['tags/'+t.id]?.then(()=>TG[t.id]?.hide===h&&say(h?t.n+' is hidden. To bring it back, open Filters, Playlist, Hidden songs.':t.n+' is back.'));panel()}
  if(id==='as'){toggle(t.id);panel();return}
